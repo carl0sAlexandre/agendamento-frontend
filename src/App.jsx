@@ -1,38 +1,12 @@
-import { Link, Outlet, useRouterState } from '@tanstack/react-router'
-import './App.css'
-
-const navigation = [
-  ['/', 'Início'],
-  ['/agendar', 'Agendar'],
-  ['/agendamentos', 'Agendamentos'],
-  ['/dashboard', 'Dashboard'],
-  ['/servicos', 'Serviços'],
-  ['/escala', 'Escala'],
-  ['/clientes', 'Clientes'],
-  ['/login', 'Entrar'],
-]
+import { Outlet } from '@tanstack/react-router'
 
 export default function App() {
-  const isLogin = useRouterState({ select: (state) => state.location.pathname.replace(/\/$/, '') === '/login' })
-
-  if (isLogin) {
-    return <main id="conteudo" className="grid min-h-svh place-items-center bg-surface p-0"><Outlet /></main>
-  }
-
   return (
     <>
-      <header className="app-header">
-        <Link to="/" className="brand">Agendamento</Link>
-        <nav aria-label="Navegação principal">
-          {navigation.map(([to, label]) => (
-            <Link key={to} to={to} activeOptions={{ exact: true }}
-              activeProps={{ className: 'active' }}>
-              {label}
-            </Link>
-          ))}
-        </nav>
-      </header>
-      <main id="conteudo"><Outlet /></main>
+      <a href="#conteudo" className="sr-only z-50 rounded-lg bg-primary px-4 py-2 text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3">
+        Pular para o conteúdo
+      </a>
+      <Outlet />
     </>
   )
 }

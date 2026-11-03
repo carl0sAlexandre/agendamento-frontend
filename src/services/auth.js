@@ -1,5 +1,5 @@
 import { api } from './api.js'
-import { TOKEN_STORAGE_KEY } from '../auth/requireAuth.js'
+import { clearSession, saveSession } from '../auth/requireAuth.js'
 
 export async function login({ email, password }) {
   const { data } = await api.post('/Login', {
@@ -11,14 +11,22 @@ export async function login({ email, password }) {
   if (!token || token === 'null' || token === 'undefined') {
     throw new Error('O servidor não retornou um token de acesso válido.')
   }
+  if (!data.usuario?.tipo) {
+    throw new Error('O servidor não informou o perfil do usuário.')
+  }
 
   try {
-    localStorage.setItem(TOKEN_STORAGE_KEY, token)
+    saveSession(token, data.usuario)
   } catch {
     throw new Error('Não foi possível salvar a sessão. Permita o armazenamento neste navegador e tente novamente.')
   }
 
   return data
+}
+
+export async function logout() {
+  await api.post('/Logout').catch(() => null)
+  clearSession()
 }
 
 export function getLoginErrorMessage(error) {
@@ -32,7 +40,6 @@ export function getLoginErrorMessage(error) {
     return error.message || 'Não foi possível entrar. Tente novamente.'
   }
 
-  // O backend retorna 406 para credenciais inválidas.
   if ([401, 406].includes(error.response.status)) {
     return 'E-mail ou senha incorretos. Tente novamente.'
   }
