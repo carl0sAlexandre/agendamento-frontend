@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, Outlet, useRouter, useRouterState } from '@tanstack/react-router'
-import { getUsuario } from '../../auth/requireAuth.js'
+import { useUsuarioSessao } from '../../auth/useUsuarioSessao.js'
 import { useIdleLogout } from '../../auth/useIdleLogout.js'
 import { logout } from '../../services/auth.js'
 import { Avatar, BrandMark } from '../ui/Avatar.jsx'
@@ -52,7 +52,7 @@ const AREAS = {
   },
 }
 
-function SidebarContent({ area, nome, onNavigate, onLogout }) {
+function SidebarContent({ area, nome, foto, onNavigate, onLogout }) {
   return (
     <>
       <Link to={area.menu[0].to} onClick={onNavigate} className="flex items-center gap-3 px-2 text-[19px] font-bold text-white">
@@ -80,7 +80,7 @@ function SidebarContent({ area, nome, onNavigate, onLogout }) {
       </nav>
       <div className="mt-auto rounded-xl bg-white/8 p-3">
         <Link to={area.contaTo} onClick={onNavigate} className="flex items-center gap-3">
-          <Avatar nome={nome} size="sm" className="!bg-white/90" />
+          <Avatar nome={nome} foto={foto} size="sm" className="!bg-white/90" />
           <span className="min-w-0">
             <span className="block truncate text-[13.5px] font-bold text-white">{nome}</span>
             <span className="block text-[11.5px] text-[#c7dbdf]">Configurações da conta</span>
@@ -97,7 +97,8 @@ function SidebarContent({ area, nome, onNavigate, onLogout }) {
 
 export default function PanelLayout({ area: areaKey }) {
   const area = AREAS[areaKey]
-  const nome = getUsuario()?.nome || area.nomePadrao
+  const usuario = useUsuarioSessao()
+  const nome = usuario?.nome || area.nomePadrao
   const title = usePageTitle()
   const router = useRouter()
   const pathname = useRouterState({ select: (state) => state.location.pathname })
@@ -111,13 +112,13 @@ export default function PanelLayout({ area: areaKey }) {
 
   async function sair() {
     await logout()
-    router.navigate({ to: '/login-equipe', replace: true })
+    router.navigate({ to: '/login', replace: true })
   }
 
   return (
     <div className="min-h-screen pb-20 lg:flex lg:pb-0">
       <aside className="sticky top-0 hidden h-screen w-[250px] shrink-0 flex-col overflow-y-auto bg-primary px-4 py-6 lg:flex">
-        <SidebarContent area={area} nome={nome} onLogout={sair} />
+        <SidebarContent area={area} nome={nome} foto={usuario?.foto} onLogout={sair} />
       </aside>
 
       <MobileTopBar title={title}>
@@ -136,7 +137,7 @@ export default function PanelLayout({ area: areaKey }) {
         <div className="fixed inset-0 z-30 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
           <button type="button" aria-label="Fechar menu" className="absolute inset-0 cursor-default bg-[#051c29]/60" onClick={() => setMenuAberto({ aberto: false, pathname })} />
           <aside className="relative flex h-full w-[270px] flex-col overflow-y-auto bg-primary px-4 py-6">
-            <SidebarContent area={area} nome={nome} onNavigate={() => setMenuAberto({ aberto: false, pathname })} onLogout={sair} />
+            <SidebarContent area={area} nome={nome} foto={usuario?.foto} onNavigate={() => setMenuAberto({ aberto: false, pathname })} onLogout={sair} />
           </aside>
         </div>
       ) : null}

@@ -1,45 +1,70 @@
 import { useState } from 'react'
-import { adicionarBloqueio, removerBloqueio, useStore } from '../../data/store.js'
-import { dataExtenso } from '../../lib/format.js'
+import { criarBloqueio, listarBloqueios, removerBloqueio } from '../../services/recursos.js'
+import { useApi } from '../../lib/useApi.js'
+import { mensagemErro } from '../../lib/erros.js'
+import { dataExtenso, hoje } from '../../lib/format.js'
 import { Button } from '../../components/ui/Button.jsx'
 import { Card } from '../../components/ui/Card.jsx'
 import { Field } from '../../components/ui/Field.jsx'
 import { Notice, PageTitle } from '../../components/ui/Notice.jsx'
 import { Pills } from '../../components/ui/Pills.jsx'
 import { Icon } from '../../components/ui/Icon.jsx'
+import { Carregando } from '../../components/ui/States.jsx'
 
 const TIPOS = [
   { value: 'dia', label: 'Dia inteiro' },
   { value: 'intervalo', label: 'Intervalo' },
 ]
 
-function descrever({ tipo, inicio, fim, horaInicio, horaFim }) {
-  const periodo = inicio === fim ? dataExtenso(inicio) : `${dataExtenso(inicio)} a ${dataExtenso(fim)}`
-  return tipo === 'dia' ? periodo : `${periodo}, ${horaInicio}–${horaFim}`
+function descrever(b) {
+  const periodo = b.data_inicio === b.data_fim ? dataExtenso(b.data_inicio) : `${dataExtenso(b.data_inicio)} a ${dataExtenso(b.data_fim)}`
+  return b.tipo === 'dia' ? periodo : `${periodo}, ${b.hora_inicio}–${b.hora_fim}`
 }
 
 export default function BlocksPage() {
-  const bloqueios = useStore((state) => state.bloqueios)
+  const estado = useApi('bloqueios', listarBloqueios)
   const [tipo, setTipo] = useState('dia')
-  const [erro, setErro] = useState('')
+  const [mensagem, setMensagem] = useState({ tom: 'danger', texto: '' })
+  const [enviando, setEnviando] = useState(false)
 
-  function bloquear(event) {
+  async function bloquear(event) {
     event.preventDefault()
-    const form = new FormData(event.currentTarget)
+    const formulario = event.currentTarget
+    const form = new FormData(formulario)
     const dados = {
       tipo,
-      inicio: form.get('inicio'),
-      fim: form.get('fim'),
-      horaInicio: form.get('horaInicio'),
-      horaFim: form.get('horaFim'),
+      data_inicio: form.get('inicio'),
+      data_fim: form.get('fim'),
+      hora_inicio: tipo === 'intervalo' ? form.get('horaInicio') : undefined,
+      hora_fim: tipo === 'intervalo' ? form.get('horaFim') : undefined,
+      motivo: form.get('motivo') || undefined,
     }
-    if (dados.fim < dados.inicio || (tipo === 'intervalo' && dados.horaFim <= dados.horaInicio)) {
-      setErro('O fim do bloqueio precisa ser depois do início.')
+    if (dados.data_fim < dados.data_inicio || (tipo === 'intervalo' && dados.hora_fim <= dados.hora_inicio)) {
+      setMensagem({ tom: 'danger', texto: 'O fim do bloqueio precisa ser depois do início.' })
       return
     }
-    adicionarBloqueio({ titulo: descrever(dados), motivo: `${form.get('motivo') || 'Indisponível'} • ${tipo === 'dia' ? 'dia inteiro' : 'intervalo'}` })
-    setErro('')
-    event.currentTarget.reset()
+    setEnviando(true)
+    try {
+      const criado = await criarBloqueio(dados)
+      estado.recarregar()
+      formulario.reset()
+      setMensagem(criado.agendamentos_afetados
+        ? { tom: 'warning', texto: `Período bloqueado. Atenção: ${criado.agendamentos_afetados} agendamento(s) já marcado(s) neste período continuam ativos — combine com os clientes.` }
+        : { tom: 'success', texto: 'Período bloqueado.' })
+    } catch (error) {
+      setMensagem({ tom: 'danger', texto: mensagemErro(error, 'Não foi possível bloquear.') })
+    } finally {
+      setEnviando(false)
+    }
+  }
+
+  async function remover(id) {
+    try {
+      await removerBloqueio(id)
+      estado.definir(estado.data.filter((b) => b.id !== id))
+    } catch (error) {
+      setMensagem({ tom: 'danger', texto: mensagemErro(error) })
+    }
   }
 
   return (
@@ -49,42 +74,44 @@ export default function BlocksPage() {
         <Card className="sm:!px-[18px]">
           <Pills options={TIPOS} value={tipo} onChange={setTipo} label="Tipo de bloqueio" variant="outline" className="[&_button]:min-w-24" />
           <form onSubmit={bloquear} className="mt-7 grid gap-x-6 gap-y-4 sm:grid-cols-2">
-            <Field label="Data inicial" name="inicio" type="date" defaultValue="2026-10-24" required />
-            <Field label="Data final" name="fim" type="date" defaultValue="2026-10-26" required />
+            <Field label="Data inicial" name="inicio" type="date" min={hoje()} defaultValue={hoje()} required />
+            <Field label="Data final" name="fim" type="date" min={hoje()} defaultValue={hoje()} required />
             {tipo === 'intervalo' ? (
               <>
-                <Field label="Início" name="horaInicio" type="time" defaultValue="09:00" required />
-                <Field label="Fim" name="horaFim" type="time" defaultValue="18:00" required />
+                <Field label="Início" name="horaInicio" type="time" defaultValue="12:00" required />
+                <Field label="Fim" name="horaFim" type="time" defaultValue="13:00" required />
               </>
             ) : null}
             <Field label="Motivo (opcional)" name="motivo" placeholder="Ex.: curso, consulta" className="sm:col-span-2" />
-            {erro ? <Notice tone="danger" className="sm:col-span-2">{erro}</Notice> : null}
-            <Button type="submit" block className="mt-4 sm:col-span-2">Bloquear período</Button>
+            {mensagem.texto ? <Notice tone={mensagem.tom} className="sm:col-span-2">{mensagem.texto}</Notice> : null}
+            <Button type="submit" block className="mt-4 sm:col-span-2" disabled={enviando}>{enviando ? 'Bloqueando...' : 'Bloquear período'}</Button>
           </form>
         </Card>
 
         <section aria-labelledby="bloqueios-ativos">
           <h2 id="bloqueios-ativos" className="mb-6 text-[19px] font-bold">Bloqueios ativos</h2>
-          {bloqueios.length ? (
-            <ul className="space-y-3.5">
-              {bloqueios.map((b) => (
-                <li key={b.id}>
-                  <Card as="article" className="relative !px-4 !py-5">
-                    <p className="pr-8 text-[13.5px] font-bold">{b.titulo}</p>
-                    <p className="mt-2 text-[11.5px] text-muted">{b.motivo}</p>
-                    <button
-                      type="button"
-                      onClick={() => removerBloqueio(b.id)}
-                      aria-label={`Remover bloqueio: ${b.titulo}`}
-                      className="absolute right-2 bottom-2 grid size-9 cursor-pointer place-items-center rounded-lg text-danger hover:bg-danger-light"
-                    >
-                      <Icon name="x" className="size-4" />
-                    </button>
-                  </Card>
-                </li>
-              ))}
-            </ul>
-          ) : <p className="text-[13.5px] text-muted">Nenhum bloqueio ativo.</p>}
+          <Carregando estado={estado} rows={2}>
+            {(bloqueios) => (bloqueios.length ? (
+              <ul className="space-y-3.5">
+                {bloqueios.map((b) => (
+                  <li key={b.id}>
+                    <Card as="article" className="relative !px-4 !py-5">
+                      <p className="pr-8 text-[13.5px] font-bold">{descrever(b)}</p>
+                      <p className="mt-2 text-[11.5px] text-muted">{b.motivo || 'Indisponível'} • {b.tipo === 'dia' ? 'dia inteiro' : 'intervalo'}</p>
+                      <button
+                        type="button"
+                        onClick={() => remover(b.id)}
+                        aria-label={`Remover bloqueio: ${descrever(b)}`}
+                        className="absolute right-2 bottom-2 grid size-9 cursor-pointer place-items-center rounded-lg text-danger hover:bg-danger-light"
+                      >
+                        <Icon name="x" className="size-4" />
+                      </button>
+                    </Card>
+                  </li>
+                ))}
+              </ul>
+            ) : <p className="text-[13.5px] text-muted">Nenhum bloqueio ativo.</p>)}
+          </Carregando>
         </section>
       </div>
     </>

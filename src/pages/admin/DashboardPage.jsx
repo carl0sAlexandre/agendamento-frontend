@@ -1,11 +1,12 @@
 import { Link } from '@tanstack/react-router'
-import { DATA_AGENDA } from '../../data/mock.js'
-import { useStore } from '../../data/store.js'
-import { dataComDiaSemana, moeda } from '../../lib/format.js'
+import { buscarPainel } from '../../services/recursos.js'
+import { useApi } from '../../lib/useApi.js'
+import { dataComDiaSemana, hoje, moeda } from '../../lib/format.js'
 import { StatusBadge } from '../../components/ui/Badge.jsx'
 import { ButtonLink } from '../../components/ui/Button.jsx'
 import { Card, CardTitle } from '../../components/ui/Card.jsx'
 import { PageTitle } from '../../components/ui/Notice.jsx'
+import { Carregando } from '../../components/ui/States.jsx'
 
 export function StatCard({ label, value, detail }) {
   return (
@@ -18,62 +19,72 @@ export function StatCard({ label, value, detail }) {
 }
 
 export default function DashboardPage() {
-  const agenda = useStore((state) => state.agendaEquipe)
-  const ativos = agenda.filter((a) => a.status !== 'cancelado')
-  const concluidos = agenda.filter((a) => a.status === 'concluido')
-  const previsto = ativos.reduce((total, a) => total + a.valor, 0)
-  const realizado = concluidos.reduce((total, a) => total + a.valor, 0)
-  const pendentes = agenda.filter((a) => a.status === 'pendente').length
-  const porProfissional = Object.entries(Object.groupBy(ativos, (a) => a.profissional))
+  const data = hoje()
+  const estado = useApi(`painel:${data}`, () => buscarPainel({ data }))
 
   return (
     <>
       <PageTitle
         title="Painel do dia"
-        description={dataComDiaSemana(DATA_AGENDA)}
+        description={dataComDiaSemana(data)}
         action={<ButtonLink to="/admin/agendamentos/novo" className="w-full sm:w-[194px]">+ Novo agendamento</ButtonLink>}
       />
 
-      <section aria-label="Indicadores do dia" className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatCard label="Agendamentos hoje" value={ativos.length} detail={`${concluidos.length} concluídos`} />
-        <StatCard label="Faturamento estimado" value={moeda(previsto)} detail={`${moeda(realizado)} já realizado`} />
-        <StatCard label="Pendentes" value={pendentes} detail="Aguardando confirmação" />
-        <StatCard label="Profissionais em atendimento" value={porProfissional.length} />
-      </section>
+      <Carregando estado={estado} label="Carregando o painel...">
+        {(painel) => {
+          const i = painel.indicadores
+          return (
+            <>
+              <section aria-label="Indicadores do dia" className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+                <StatCard label="Agendamentos hoje" value={i.agendamentos} detail={`${i.concluidos} concluídos`} />
+                <StatCard label="Faturamento estimado" value={moeda(i.faturamento_estimado)} detail={`${moeda(i.faturamento_realizado)} já realizado`} />
+                <StatCard label="Pendentes" value={i.pendentes} detail="Aguardando confirmação" />
+                <StatCard label="Profissionais em atendimento" value={painel.produtividade.length} />
+              </section>
 
-      <div className="mt-8 grid items-start gap-7 xl:grid-cols-[1fr_360px]">
-        <Card>
-          <div className="flex items-center justify-between gap-3">
-            <CardTitle>Agenda do dia</CardTitle>
-            <Link to="/admin/agendamentos" className="text-[13px] font-bold text-primary hover:underline">Ver todos</Link>
-          </div>
-          <ul className="mt-4 divide-y divide-line">
-            {agenda.map((a) => (
-              <li key={a.id} className="flex flex-wrap items-center gap-x-5 gap-y-1 py-3">
-                <span className="w-14 text-[14px] font-bold">{a.horario_inicio}</span>
-                <span className="min-w-0 flex-1 text-[13.5px]">{a.cliente} <span className="text-muted">• {a.servico} • {a.profissional}</span></span>
-                <StatusBadge status={a.status} />
-              </li>
-            ))}
-          </ul>
-        </Card>
+              <div className="mt-8 grid items-start gap-7 xl:grid-cols-[1fr_360px]">
+                <Card>
+                  <div className="flex items-center justify-between gap-3">
+                    <CardTitle>Agenda do dia</CardTitle>
+                    <Link to="/admin/agendamentos" className="text-[13px] font-bold text-primary hover:underline">Ver todos</Link>
+                  </div>
+                  {painel.agenda.length ? (
+                    <ul className="mt-4 divide-y divide-line">
+                      {painel.agenda.map((a) => (
+                        <li key={a.id}>
+                          <Link to="/admin/agendamentos/$id" params={{ id: String(a.id) }} className="flex flex-wrap items-center gap-x-5 gap-y-1 py-3 hover:bg-surface">
+                            <span className="w-14 text-[14px] font-bold">{a.horario_inicio}</span>
+                            <span className="min-w-0 flex-1 text-[13.5px]">{a.cliente} <span className="text-muted">• {a.servico} • {a.profissional}</span></span>
+                            <StatusBadge status={a.status} />
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : <p className="mt-4 text-[13.5px] text-muted">Nenhum agendamento para hoje.</p>}
+                </Card>
 
-        <Card>
-          <CardTitle>Produtividade por profissional</CardTitle>
-          <ul className="mt-5 space-y-5">
-            {porProfissional.map(([nome, itens]) => (
-              <li key={nome}>
-                <div className="flex justify-between text-[13.5px]">
-                  <span className="font-bold">{nome}</span>
-                  <span className="text-muted">{itens.length} atendimentos</span>
-                </div>
-                <p className="mt-1 text-[12.5px] text-muted">{moeda(itens.reduce((t, a) => t + a.valor, 0))} estimados</p>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-6 text-[12px] text-muted">Valores estimados a partir dos serviços agendados; não há processamento de pagamentos.</p>
-        </Card>
-      </div>
+                <Card>
+                  <CardTitle>Produtividade por profissional</CardTitle>
+                  {painel.produtividade.length ? (
+                    <ul className="mt-5 space-y-5">
+                      {painel.produtividade.map((p) => (
+                        <li key={p.prestador_id}>
+                          <div className="flex justify-between text-[13.5px]">
+                            <span className="font-bold">{p.profissional}</span>
+                            <span className="text-muted">{p.atendimentos} atendimentos</span>
+                          </div>
+                          <p className="mt-1 text-[12.5px] text-muted">{moeda(p.faturamento_estimado)} estimados</p>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : <p className="mt-4 text-[13px] text-muted">Sem atendimentos hoje.</p>}
+                  <p className="mt-6 text-[12px] text-muted">Valores estimados a partir dos serviços agendados; não há processamento de pagamentos.</p>
+                </Card>
+              </div>
+            </>
+          )
+        }}
+      </Carregando>
     </>
   )
 }

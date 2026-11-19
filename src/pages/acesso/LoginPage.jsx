@@ -43,7 +43,7 @@ export default function LoginPage() {
   return (
     <AuthSplit
       footer={(
-        <Link to="/login-equipe" search={{ perfil: 'administrador' }} className="text-[13.5px] font-bold text-primary hover:underline">
+        <Link to="/cadastro-negocio" className="text-[13.5px] font-bold text-primary hover:underline">
           Para estabelecimentos: Cadastre seu negócio →
         </Link>
       )}

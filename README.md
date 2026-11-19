@@ -23,22 +23,31 @@ A árvore de rotas é definida em `src/router.jsx`, usando `createRootRoute`,
 O layout compartilhado está em `src/App.jsx`, com `Link` para navegação SPA
  e `Outlet` para renderizar a página ativa.
 
-| Endereço | Página |
-| --- | --- |
-| `/` | Início |
-| `/login` | Acesso |
-| `/agendar` | Novo agendamento |
-| `/agendamentos` | Consulta de agendamentos |
-| `/dashboard` | Visão geral operacional e financeira |
-| `/servicos` | Cadastro de serviços |
-| `/escala` | Escalas e bloqueios |
-| `/clientes` | Clientes e histórico |
+Cada área tem um layout próprio e só abre para o perfil certo (`requireRole` em `beforeLoad`):
 
-Endereços desconhecidos exibem a página de erro 404. As páginas de módulos são
-iniciais, sem integração com a API. As rotas `/` e `/login` são públicas. As demais usam `beforeLoad: requireAuth`
-para verificar a chave `token` no `localStorage` antes de renderizar a página.
-Sem token, com valor vazio, `null`/`undefined` textual ou falha na leitura do storage,
-a navegação é redirecionada para `/login`, substituindo a entrada no histórico.
+| Área | Prefixo | Perfil |
+| --- | --- | --- |
+| Acesso | `/login`, `/cadastro`, `/cadastro-negocio`, `/login-equipe`, `/recuperar-senha` | público |
+| Cliente | `/explorar`, `/estabelecimento/$id`, `/agendar/*`, `/meus-agendamentos`, `/notificacoes`, `/perfil` | `cliente` |
+| Profissional | `/profissional/*` | `prestador` |
+| Administrador | `/admin/*` | `administrador` |
+
+Endereços desconhecidos exibem a página de erro 404. Sem token, ou com perfil
+diferente do da área, a navegação é redirecionada para o login (ou para a área
+do próprio perfil), substituindo a entrada no histórico.
+
+## Dados da API
+
+Todas as telas leem e gravam no backend PHP. Não há dados simulados.
+
+- `src/services/recursos.js`: uma função por endpoint do backend.
+- `src/lib/useApi.js`: hook de carregamento (`data`, `error`, `loading`, `recarregar`, `definir`).
+- `<Carregando estado={...}>` (em `components/ui/States.jsx`): mostra carregando ou erro e só renderiza o conteúdo com os dados.
+- `src/lib/erros.js`: `mensagemErro(error)` devolve a mensagem do backend. `ehConflito(error)` detecta o 409 de horário ocupado.
+
+Regras como o prazo de cancelamento (`pode_alterar`, `antecedencia_cancelamento_horas`)
+e a disponibilidade de horários vêm da API. Os botões que dependem de permissão do
+profissional usam `temPermissao()`, mas quem decide é o backend.
 
 Após o login real, salve o token retornado pela API com
 `localStorage.setItem('token', token)` e navegue para uma rota protegida.
@@ -114,4 +123,5 @@ Ajuste o `target` em `vite.config.js` se usar outra porta. Para uma URL direta e
 frontend. O proxy do Vite só existe no servidor de desenvolvimento.
 
 O formulário bloqueia envios duplicados e informa erros de credenciais, timeout e
-conexão. Recuperação de senha, Google e cadastro continuam sem integração.
+conexão. O cadastro de cliente e de negócio também devolvem a sessão. Recuperação de
+senha por e-mail e login com Google ainda não existem no backend.

@@ -1,16 +1,5 @@
-import { parseData } from './format.js'
-
+// O prazo real de cada agendamento vem da API (`antecedencia_cancelamento_horas`,
+// configurado pelo estabelecimento). Este valor só é usado em textos gerais.
 export const ANTECEDENCIA_MINIMA_HORAS = 2
 
-export function inicioDoAgendamento({ data, horario_inicio }) {
-  const inicio = parseData(data)
-  const [h, m] = horario_inicio.split(':').map(Number)
-  inicio.setHours(h, m, 0, 0)
-  return inicio
-}
-
-export function podeAlterar(agendamento, agora = new Date()) {
-  if (!['confirmado', 'pendente'].includes(agendamento.status)) return false
-  const limite = ANTECEDENCIA_MINIMA_HORAS * 60 * 60 * 1000
-  return inicioDoAgendamento(agendamento) - agora >= limite
-}
+export const prazoDe = (agendamento) => agendamento?.antecedencia_cancelamento_horas ?? ANTECEDENCIA_MINIMA_HORAS

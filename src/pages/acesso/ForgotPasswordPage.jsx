@@ -35,8 +35,10 @@ export default function ForgotPasswordPage() {
 
         {enviado ? (
           <div role="status" className="mt-7">
-            <Notice tone="success" title="Solicitação enviada" className="px-5 py-5">
-              Se o e-mail estiver cadastrado, você receberá as instruções em instantes.
+            {/* O envio de e-mail ainda não existe no backend: não prometer o que não acontece */}
+            <Notice tone="warning" title="Recuperação por e-mail indisponível" className="px-5 py-5">
+              O envio de instruções por e-mail ainda não está disponível. Clientes podem pedir ajuda ao estabelecimento;
+              profissionais podem falar com o administrador do estabelecimento.
             </Notice>
           </div>
         ) : null}

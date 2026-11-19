@@ -1,5 +1,7 @@
 import { useState } from 'react'
-import { Link } from '@tanstack/react-router'
+import { Link, useRouter } from '@tanstack/react-router'
+import { cadastrarCliente } from '../../services/auth.js'
+import { mensagemErro } from '../../lib/erros.js'
 import { AuthSplit } from '../../components/layout/AuthLayouts.jsx'
 import { BrandMark } from '../../components/ui/Avatar.jsx'
 import { Button } from '../../components/ui/Button.jsx'
@@ -7,16 +9,36 @@ import { Checkbox, Field } from '../../components/ui/Field.jsx'
 
 export default function ClientRegisterPage() {
   const [message, setMessage] = useState('')
+  const [error, setError] = useState('')
+  const [enviando, setEnviando] = useState(false)
+  const router = useRouter()
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
-    setMessage('O cadastro será habilitado assim que a API de cadastro estiver disponível.')
+    if (enviando) return
+    const form = new FormData(event.currentTarget)
+    setEnviando(true)
+    setError('')
+    try {
+      await cadastrarCliente({
+        nome: form.get('nome'),
+        telefone: form.get('telefone'),
+        email: form.get('email'),
+        senha: form.get('senha'),
+        consentimento: form.get('consentimento') === 'on',
+      })
+      await router.invalidate()
+      await router.navigate({ to: '/explorar', replace: true })
+    } catch (erro) {
+      setError(mensagemErro(erro, 'Não foi possível criar a conta.'))
+      setEnviando(false)
+    }
   }
 
   return (
     <AuthSplit
       footer={(
-        <Link to="/login-equipe" search={{ perfil: 'administrador' }} className="text-[13.5px] font-bold text-primary hover:underline">
+        <Link to="/cadastro-negocio" className="text-[13.5px] font-bold text-primary hover:underline">
           Para estabelecimentos: Cadastre seu negócio →
         </Link>
       )}
@@ -25,7 +47,7 @@ export default function ClientRegisterPage() {
       <h1 className="mt-7 text-[26px] font-bold tracking-[-0.01em]">Crie sua conta</h1>
       <p className="mt-1 text-[14px] text-muted">Comece a marcar serviços em menos de um minuto.</p>
 
-      <form onSubmit={handleSubmit} className="mt-7 space-y-4">
+      <form onSubmit={handleSubmit} aria-busy={enviando} className="mt-7 space-y-4">
         <Field label="Nome completo" name="nome" autoComplete="name" placeholder="Seu nome completo" required />
         <Field label="Telefone com DDD" name="telefone" type="tel" autoComplete="tel" placeholder="(64) 99999-0000" required />
         <Field label="E-mail" name="email" type="email" autoComplete="email" placeholder="seu@email.com" required />
@@ -33,7 +55,8 @@ export default function ClientRegisterPage() {
         <Checkbox name="consentimento" required>
           Li e aceito os <Link to="/ajuda" className="font-semibold text-primary underline">termos e a política de privacidade</Link>.
         </Checkbox>
-        <Button type="submit" block>Criar conta</Button>
+        <Button type="submit" block disabled={enviando}>{enviando ? 'Criando conta…' : 'Criar conta'}</Button>
+        {error ? <p className="text-[13px] text-danger" role="alert">{error}</p> : null}
       </form>
 
       <Button variant="outline" block className="mt-4" onClick={() => setMessage('Cadastro com Google ainda não está disponível.')}>

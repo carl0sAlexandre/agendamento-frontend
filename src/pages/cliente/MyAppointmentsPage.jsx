@@ -1,24 +1,24 @@
 import { useState } from 'react'
-import { useStore } from '../../data/store.js'
+import { listarMeusAgendamentos } from '../../services/recursos.js'
+import { useApi } from '../../lib/useApi.js'
 import { dataCurta, diaMes } from '../../lib/format.js'
-import { ANTECEDENCIA_MINIMA_HORAS, podeAlterar } from '../../lib/regras.js'
+import { ANTECEDENCIA_MINIMA_HORAS, prazoDe } from '../../lib/regras.js'
 import { StatusBadge } from '../../components/ui/Badge.jsx'
 import { ButtonLink } from '../../components/ui/Button.jsx'
 import { Card } from '../../components/ui/Card.jsx'
 import { PageTitle } from '../../components/ui/Notice.jsx'
 import { Pills } from '../../components/ui/Pills.jsx'
-import { EmptyState } from '../../components/ui/States.jsx'
+import { Carregando, EmptyState } from '../../components/ui/States.jsx'
 
 const ABAS = [
-  { value: 'proximos', label: 'Próximos', status: ['confirmado', 'pendente'], vazio: 'Você não tem horários marcados.' },
-  { value: 'anteriores', label: 'Anteriores', status: ['concluido', 'no_show'], vazio: 'Seus atendimentos concluídos aparecerão aqui.' },
-  { value: 'cancelados', label: 'Cancelados', status: ['cancelado'], vazio: 'Nenhum agendamento cancelado.' },
+  { value: 'proximos', label: 'Próximos', vazio: 'Você não tem horários marcados.' },
+  { value: 'anteriores', label: 'Anteriores', vazio: 'Seus atendimentos concluídos aparecerão aqui.' },
+  { value: 'cancelados', label: 'Cancelados', vazio: 'Nenhum agendamento cancelado.' },
 ]
 
 function AppointmentCard({ agendamento }) {
   const { dia, mes } = diaMes(agendamento.data)
   const ativo = ['confirmado', 'pendente'].includes(agendamento.status)
-  const alteravel = podeAlterar(agendamento)
   const params = { id: String(agendamento.id) }
 
   return (
@@ -30,7 +30,7 @@ function AppointmentCard({ agendamento }) {
         </div>
         <div className="min-w-0">
           <h2 className="text-[16px] font-bold">{agendamento.servico}</h2>
-          <p className="mt-1 text-[12.5px] text-muted">{agendamento.estabelecimento}</p>
+          <p className="mt-1 text-[12.5px] text-muted">{agendamento.estabelecimento} • {agendamento.profissional}</p>
           <p className="mt-1.5 text-[12.5px] text-muted">{dataCurta(agendamento.data)} · {agendamento.horario_inicio}–{agendamento.horario_fim}</p>
         </div>
       </div>
@@ -40,7 +40,7 @@ function AppointmentCard({ agendamento }) {
           <>
             <ButtonLink to="/meus-agendamentos/$id/reagendar" params={params} variant="outline" size="sm" className="!px-3 sm:w-[104px]">Reagendar</ButtonLink>
             <ButtonLink to="/meus-agendamentos/$id/cancelar" params={params} variant="dangerSoft" size="sm" className="!px-3 sm:w-24">Cancelar</ButtonLink>
-            {!alteravel ? <span className="text-[12px] text-muted">Menos de {ANTECEDENCIA_MINIMA_HORAS}h para o início</span> : null}
+            {!agendamento.pode_alterar ? <span className="text-[12px] text-muted">Menos de {prazoDe(agendamento)}h para o início</span> : null}
           </>
         ) : null}
       </div>
@@ -50,11 +50,8 @@ function AppointmentCard({ agendamento }) {
 
 export default function MyAppointmentsPage() {
   const [aba, setAba] = useState('proximos')
-  const agendamentos = useStore((state) => state.agendamentos)
   const atual = ABAS.find((a) => a.value === aba)
-  const lista = agendamentos
-    .filter((a) => atual.status.includes(a.status))
-    .sort((a, b) => (aba === 'proximos' ? 1 : -1) * `${a.data}${a.horario_inicio}`.localeCompare(`${b.data}${b.horario_inicio}`))
+  const estado = useApi(`meus-agendamentos:${aba}`, () => listarMeusAgendamentos({ aba }))
 
   return (
     <>
@@ -63,15 +60,17 @@ export default function MyAppointmentsPage() {
 
       <div className="grid items-start gap-9 lg:grid-cols-[1fr_442px]">
         <div className="space-y-4">
-          {lista.length
-            ? lista.map((a) => <AppointmentCard key={a.id} agendamento={a} />)
-            : <EmptyState icon="calendar" title="Nada por aqui" description={atual.vazio} action={<ButtonLink to="/explorar" size="sm">Agendar um serviço</ButtonLink>} />}
+          <Carregando estado={estado} label="Carregando seus horários...">
+            {(lista) => (lista.length
+              ? lista.map((a) => <AppointmentCard key={a.id} agendamento={a} />)
+              : <EmptyState icon="calendar" title="Nada por aqui" description={atual.vazio} action={<ButtonLink to="/explorar" size="sm">Agendar um serviço</ButtonLink>} />)}
+          </Carregando>
         </div>
 
         <Card as="aside" className="hidden lg:block">
           <h2 className="text-[18px] font-bold">Precisa mudar o horário?</h2>
           <p className="mt-6 max-w-[340px] text-[13px] leading-relaxed text-muted">
-            Os cancelamentos gratuitos estão disponíveis até {ANTECEDENCIA_MINIMA_HORAS} horas antes do atendimento.
+            Cada estabelecimento define até quando é possível cancelar ou reagendar — normalmente {ANTECEDENCIA_MINIMA_HORAS} horas antes do atendimento.
           </p>
           <ButtonLink to="/ajuda" variant="outline" block className="mt-20">Entender regras</ButtonLink>
         </Card>

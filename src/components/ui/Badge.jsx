@@ -14,6 +14,7 @@ const STATUS = {
   no_show: ['Não compareceu', 'danger'],
   ativo: ['Ativo', 'success'],
   convidado: ['Convidado', 'warning'],
+  inativo: ['Inativo', 'muted'],
 }
 
 export function Badge({ tone = 'primary', className = '', children }) {

@@ -7,6 +7,7 @@ import PanelLayout from './components/layout/PanelLayout.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import LoginPage from './pages/acesso/LoginPage.jsx'
 import ClientRegisterPage from './pages/acesso/ClientRegisterPage.jsx'
+import BusinessRegisterPage from './pages/acesso/BusinessRegisterPage.jsx'
 import TeamLoginPage from './pages/acesso/TeamLoginPage.jsx'
 import ForgotPasswordPage from './pages/acesso/ForgotPasswordPage.jsx'
 import SessionExpiredPage from './pages/acesso/SessionExpiredPage.jsx'
@@ -73,6 +74,7 @@ const loginEquipeSearch = {
 const acessoRoutes = filhas(rootRoute, [
   ['/login', LoginPage, 'Entrar'],
   ['/cadastro', ClientRegisterPage, 'Criar conta'],
+  ['/cadastro-negocio', BusinessRegisterPage, 'Cadastrar negócio'],
   ['/login-equipe', TeamLoginPage, 'Acesso à equipe', loginEquipeSearch],
   ['/recuperar-senha', ForgotPasswordPage, 'Recuperar senha'],
   ['/sessao-expirada', SessionExpiredPage, 'Sessão expirada'],

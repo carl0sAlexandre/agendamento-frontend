@@ -34,6 +34,19 @@ export function saveSession(token, usuario) {
   localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(usuario ?? null))
 }
 
+/** Atualiza nome/e-mail/foto guardados na sessão (os menus leem daqui) */
+export function atualizarUsuarioSessao(perfil) {
+  const token = getToken()
+  const usuario = getUsuario()
+  if (!token || !usuario) return
+  try {
+    saveSession(token, { ...usuario, nome: perfil.nome, email: perfil.email, foto: perfil.foto ?? null })
+    window.dispatchEvent(new Event('sessao-atualizada'))
+  } catch {
+    // Sem armazenamento disponível: os menus só atualizam no próximo login
+  }
+}
+
 export function clearSession() {
   try {
     localStorage.removeItem(TOKEN_STORAGE_KEY)
@@ -51,6 +64,15 @@ export function requireAuth() {
   if (!getToken()) {
     throw redirect({ to: '/login', replace: true })
   }
+}
+
+/**
+ * Permissão do profissional, como veio no login (o administrador tem todas).
+ * Só esconde botões: o backend confere a permissão em cada requisição.
+ */
+export function temPermissao(permissao) {
+  const usuario = getUsuario()
+  return usuario?.tipo === 'administrador' || Boolean(usuario?.permissoes?.includes(permissao))
 }
 
 export function requireRole(...tipos) {

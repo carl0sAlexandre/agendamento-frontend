@@ -69,6 +69,9 @@ export default function TeamLoginPage() {
         <p className="mt-3 text-[13px]">
           É cliente? <Link to="/login" className="font-bold text-primary hover:underline">Entrar como cliente</Link>
         </p>
+        <p className="mt-2 text-[13px]">
+          Ainda não usa a plataforma? <Link to="/cadastro-negocio" className="font-bold text-primary hover:underline">Cadastre seu negócio</Link>
+        </p>
       </div>
     </AuthSplit>
   )

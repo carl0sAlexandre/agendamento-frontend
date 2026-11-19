@@ -39,6 +39,20 @@ export function LoadingState({ label = 'Carregando...', rows = 3 }) {
   )
 }
 
+/**
+ * Mostra carregando/erro de um `useApi` e só renderiza o conteúdo com os dados.
+ * `naoEncontrado` substitui o erro 404 (ex.: um EmptyState com link de volta).
+ */
+export function Carregando({ estado, label, rows, naoEncontrado, children }) {
+  if (estado.error) {
+    if (naoEncontrado && estado.error.response?.status === 404) return naoEncontrado
+    const mensagem = estado.error.response?.data?.message
+    return <ErrorState description={mensagem || undefined} onRetry={estado.recarregar} />
+  }
+  if (estado.data === undefined) return <LoadingState label={label} rows={rows} />
+  return children(estado.data)
+}
+
 export function ConflictAlert({ horario, onChooseAnother }) {
   return (
     <div role="alert" className="rounded-2xl border border-danger/25 bg-white p-5">

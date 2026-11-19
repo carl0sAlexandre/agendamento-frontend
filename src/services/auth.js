@@ -6,7 +6,20 @@ export async function login({ email, password }) {
     email: email.trim(),
     password,
   }, { skipAuth: true })
+  return iniciarSessao(data)
+}
 
+export async function cadastrarCliente(campos) {
+  const { data } = await api.post('/Cadastro', campos, { skipAuth: true })
+  return iniciarSessao(data)
+}
+
+export async function cadastrarNegocio(campos) {
+  const { data } = await api.post('/CadastroNegocio', campos, { skipAuth: true })
+  return iniciarSessao(data)
+}
+
+function iniciarSessao(data) {
   const token = typeof data?.token === 'string' ? data.token.trim() : ''
   if (!token || token === 'null' || token === 'undefined') {
     throw new Error('O servidor não retornou um token de acesso válido.')

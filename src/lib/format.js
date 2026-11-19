@@ -35,7 +35,28 @@ export function moeda(valor) {
 }
 
 export function moedaCurta(valor) {
-  return `R$ ${valor}`
+  return Number.isInteger(valor) ? `R$ ${valor}` : moeda(valor)
+}
+
+/** Data local de hoje no formato da API (AAAA-MM-DD) */
+export function hoje() {
+  return paraIso(new Date())
+}
+
+export function paraIso(d) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+export function somarDias(data, dias) {
+  const d = parseData(data)
+  d.setDate(d.getDate() + dias)
+  return paraIso(d)
+}
+
+/** Timestamp da API → "18/10 • 11:30" */
+export function dataHoraCurta(iso) {
+  const d = new Date(iso)
+  return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')} • ${d.toTimeString().slice(0, 5)}`
 }
 
 export function duracaoCurta(minutos) {
