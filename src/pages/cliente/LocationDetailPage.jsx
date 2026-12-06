@@ -3,6 +3,7 @@ import { buscarEstabelecimento } from '../../services/recursos.js'
 import { useApi } from '../../lib/useApi.js'
 import { urlFoto } from '../../lib/foto.js'
 import { duracaoExtenso, moedaCurta } from '../../lib/format.js'
+import { formatarTelefone } from '../../lib/mascaras.js'
 import { Badge } from '../../components/ui/Badge.jsx'
 import { ButtonLink } from '../../components/ui/Button.jsx'
 import { Card } from '../../components/ui/Card.jsx'
@@ -33,7 +34,7 @@ export default function LocationDetailPage() {
 
           <div className="mt-5 flex flex-wrap gap-3">
             <Badge>{local.categoria}</Badge>
-            {local.telefone ? <Badge tone="muted">{local.telefone}</Badge> : null}
+            {local.telefone ? <Badge tone="muted">{formatarTelefone(local.telefone)}</Badge> : null}
           </div>
           <p className="mt-3 text-[14.5px] text-muted">{[local.endereco, local.cidade].filter(Boolean).join(' — ')} • {local.funcionamento}</p>
 

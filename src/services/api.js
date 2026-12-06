@@ -1,5 +1,5 @@
 import axios from 'axios'
-import { clearSession, getToken } from '../auth/requireAuth.js'
+import { clearSession, getToken, getUsuario } from '../auth/requireAuth.js'
 
 export const api = axios.create({
   baseURL: import.meta.env?.VITE_API_URL || '/api',
@@ -24,9 +24,10 @@ api.interceptors.response.use(
     const authorization = error.config?.headers?.get('Authorization')
 
     if (error.response?.status === 401 && token && authorization === `Bearer ${token}`) {
+      const perfil = getUsuario()?.tipo === 'cliente' ? 'cliente' : 'equipe'
       clearSession()
       if (window.location.pathname !== '/sessao-expirada') {
-        window.location.replace('/sessao-expirada')
+        window.location.replace(`/sessao-expirada?perfil=${perfil}`)
       }
     }
 

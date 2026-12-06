@@ -27,7 +27,7 @@ Cada área tem um layout próprio e só abre para o perfil certo (`requireRole` 
 
 | Área | Prefixo | Perfil |
 | --- | --- | --- |
-| Acesso | `/login`, `/cadastro`, `/cadastro-negocio`, `/login-equipe`, `/recuperar-senha` | público |
+| Acesso | `/login`, `/cadastro`, `/cadastro-negocio`, `/login-equipe`, `/recuperar-senha`, `/sessao-expirada`, `/termos` | público |
 | Cliente | `/explorar`, `/estabelecimento/$id`, `/agendar/*`, `/meus-agendamentos`, `/notificacoes`, `/perfil` | `cliente` |
 | Profissional | `/profissional/*` | `prestador` |
 | Administrador | `/admin/*` | `administrador` |

@@ -10,7 +10,8 @@ import { TrocarSenha } from '../../components/panel/TrocarSenha.jsx'
 import { FotoUpload } from '../../components/panel/FotoUpload.jsx'
 import { Button } from '../../components/ui/Button.jsx'
 import { Card, CardTitle } from '../../components/ui/Card.jsx'
-import { Checkbox, Field } from '../../components/ui/Field.jsx'
+import { Checkbox, Field, PhoneField } from '../../components/ui/Field.jsx'
+import { LIMITES } from '../../lib/mascaras.js'
 import { Notice, PageTitle } from '../../components/ui/Notice.jsx'
 import { Carregando } from '../../components/ui/States.jsx'
 
@@ -40,7 +41,8 @@ function Formulario({ local, onSalvo }) {
         confirmacao_automatica: form.get('confirmacao_automatica') === 'on',
       })
       onSalvo(atualizado)
-      setMensagem({ tom: 'success', texto: 'Alterações salvas.' })
+      const ajustadas = atualizado.jornadas_ajustadas
+      setMensagem({ tom: 'success', texto: ajustadas ? `Alterações salvas. ${ajustadas} jornada(s) da equipe foram ajustadas ao novo horário de funcionamento — confira em Escala.` : 'Alterações salvas.' })
     } catch (error) {
       setMensagem({ tom: 'danger', texto: mensagemErro(error, 'Não foi possível salvar.') })
     } finally {
@@ -54,10 +56,10 @@ function Formulario({ local, onSalvo }) {
       <Field label="Categoria" name="categoria" as="select" defaultValue={local.categoria}>
         {CATEGORIAS.map((c) => <option key={c}>{c}</option>)}
       </Field>
-      <Field label="Descrição" name="descricao" defaultValue={local.descricao ?? ''} placeholder="Ex.: cortes clássicos, barba e cuidado masculino" />
-      <Field label="Telefone comercial" name="telefone" type="tel" defaultValue={local.telefone ?? ''} />
-      <Field label="Endereço" name="endereco" defaultValue={local.endereco ?? ''} />
-      <Field label="Cidade" name="cidade" defaultValue={local.cidade} />
+      <Field label="Descrição" name="descricao" defaultValue={local.descricao ?? ''} placeholder="Ex.: cortes clássicos, barba e cuidado masculino" maxLength={LIMITES.descricao} />
+      <PhoneField label="Telefone comercial" name="telefone" defaultValue={local.telefone ?? ''} />
+      <Field label="Endereço" name="endereco" defaultValue={local.endereco ?? ''} maxLength={LIMITES.endereco} />
+      <Field label="Cidade" name="cidade" defaultValue={local.cidade} maxLength={LIMITES.cidade} />
       <fieldset>
         <legend className="mt-2 mb-2 text-[13.5px] font-bold">Funcionamento</legend>
         <div className="mb-3 flex flex-wrap gap-4">
@@ -74,7 +76,7 @@ function Formulario({ local, onSalvo }) {
       <fieldset>
         <legend className="mt-2 mb-2 text-[13.5px] font-bold">Regras de agendamento</legend>
         <div className="grid gap-3 sm:grid-cols-3">
-          <Field label="Reserva com antecedência (min)" name="antecedencia_reserva_min" type="number" min={0} step={5} defaultValue={local.antecedencia_reserva_min} />
+          <Field label="Reserva com antecedência (min)" name="antecedencia_reserva_min" type="number" min={0} max={10080} step={5} defaultValue={local.antecedencia_reserva_min} />
           <Field label="Cancelar até (horas antes)" name="antecedencia_cancelamento_horas" type="number" min={0} max={168} defaultValue={local.antecedencia_cancelamento_horas} />
           <Field label="Intervalo entre horários (min)" name="intervalo_agenda_min" type="number" min={5} max={240} step={5} defaultValue={local.intervalo_agenda_min} />
         </div>

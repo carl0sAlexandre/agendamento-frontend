@@ -4,6 +4,7 @@ import { useApi } from '../../lib/useApi.js'
 import { useDebounced } from '../../lib/useDebounced.js'
 import { baixarCsv } from '../../lib/download.js'
 import { dataNumerica } from '../../lib/format.js'
+import { formatarTelefone } from '../../lib/mascaras.js'
 import { Avatar } from '../../components/ui/Avatar.jsx'
 import { Badge } from '../../components/ui/Badge.jsx'
 import { Button, ButtonLink } from '../../components/ui/Button.jsx'
@@ -55,7 +56,7 @@ export default function ClientsHistoryPage() {
                     <Avatar nome={c.nome} />
                     <div>
                       <p className="text-[15px] font-bold">{c.nome}</p>
-                      <p className="mt-1.5 text-[12px] text-muted">{c.atendimentos} atendimentos concluídos{c.telefone ? ` • ${c.telefone}` : ''}</p>
+                      <p className="mt-1.5 text-[12px] text-muted">{c.atendimentos} atendimentos concluídos{c.telefone ? ` • ${formatarTelefone(c.telefone)}` : ''}</p>
                       <p className="mt-1 text-[12px] text-muted">Último: {ultimo(c)}</p>
                     </div>
                     {c.possui_observacoes ? <Badge tone="warning" className="ml-auto">Com observações</Badge> : null}

@@ -5,6 +5,7 @@ import { alterarStatusAtendimento, buscarAtendimento } from '../../services/recu
 import { useApi } from '../../lib/useApi.js'
 import { mensagemErro } from '../../lib/erros.js'
 import { dataComDiaSemana, dataNumerica, moeda } from '../../lib/format.js'
+import { formatarTelefone } from '../../lib/mascaras.js'
 import { Avatar } from '../../components/ui/Avatar.jsx'
 import { StatusBadge } from '../../components/ui/Badge.jsx'
 import { Button, ButtonLink } from '../../components/ui/Button.jsx'
@@ -55,7 +56,7 @@ export default function AppointmentDetailPage() {
                     <div>
                       <p className="text-[18px] font-bold">{atendimento.cliente}</p>
                       {atendimento.telefone
-                        ? <a href={`tel:${atendimento.telefone.replace(/\D/g, '')}`} className="mt-1 block text-[13px] text-muted hover:text-primary">{atendimento.telefone}</a>
+                        ? <a href={`tel:${atendimento.telefone.replace(/\D/g, '')}`} className="mt-1 block text-[13px] text-muted hover:text-primary">{formatarTelefone(atendimento.telefone)}</a>
                         : <p className="mt-1 text-[13px] text-muted">Sem telefone</p>}
                     </div>
                   </div>

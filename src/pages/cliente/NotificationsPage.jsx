@@ -67,8 +67,6 @@ export default function NotificationsPage() {
           )
         }}
       </Carregando>
-
-      <p className="mt-12 text-[12px] text-muted">As notificações também serão enviadas por e-mail quando esse envio estiver disponível.</p>
     </>
   )
 }

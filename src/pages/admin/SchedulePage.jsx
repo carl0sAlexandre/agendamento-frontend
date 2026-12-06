@@ -19,8 +19,8 @@ function escalaDaLinha(linha) {
   return linha.turnos.flatMap((t) => t.jornadas.map((j) => ({ dia_semana: parseData(t.data).getDay(), ...j })))
 }
 
-function EditarJornada({ linha, onSalvo, onCancelar }) {
-  const [dias, setDias] = useState(() => escalaParaDias(escalaDaLinha(linha)))
+function EditarJornada({ linha, funcionamento, onSalvo, onCancelar }) {
+  const [dias, setDias] = useState(() => escalaParaDias(escalaDaLinha(linha), funcionamento ? { inicio: funcionamento.abertura, fim: funcionamento.fechamento } : undefined))
   const [erro, setErro] = useState('')
   const [enviando, setEnviando] = useState(false)
 
@@ -39,7 +39,7 @@ function EditarJornada({ linha, onSalvo, onCancelar }) {
   return (
     <Card className="mb-6">
       <CardTitle>Jornada semanal de {linha.profissional}</CardTitle>
-      <JornadaEditor dias={dias} onChange={setDias} editando />
+      <JornadaEditor dias={dias} onChange={setDias} editando funcionamento={funcionamento} />
       {erro ? <Notice tone="danger" className="mt-4">{erro}</Notice> : null}
       <div className="mt-6 flex flex-wrap gap-3">
         <Button onClick={salvar} disabled={enviando}>{enviando ? 'Salvando...' : 'Salvar jornada'}</Button>
@@ -73,6 +73,7 @@ export default function SchedulePage() {
               <EditarJornada
                 key={editando.prestador_id}
                 linha={editando}
+                funcionamento={escala.funcionamento}
                 onCancelar={() => setEditando(null)}
                 onSalvo={(texto) => { setEditando(null); setMensagem(texto); estado.recarregar() }}
               />

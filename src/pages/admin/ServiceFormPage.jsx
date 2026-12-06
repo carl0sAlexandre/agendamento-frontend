@@ -7,6 +7,7 @@ import { duracaoCurta, moeda } from '../../lib/format.js'
 import { Button, ButtonLink } from '../../components/ui/Button.jsx'
 import { Card, CardTitle } from '../../components/ui/Card.jsx'
 import { Checkbox, Field } from '../../components/ui/Field.jsx'
+import { LIMITES } from '../../lib/mascaras.js'
 import { Notice, PageTitle } from '../../components/ui/Notice.jsx'
 import { Carregando, EmptyState } from '../../components/ui/States.jsx'
 
@@ -44,11 +45,11 @@ function Formulario({ inicial, equipe, id }) {
     <div className="grid items-start gap-7 xl:grid-cols-[1fr_300px]">
       <Card>
         <form onSubmit={salvar} className="space-y-4">
-          <Field label="Nome do serviço" value={servico.nome} onChange={alterar('nome')} placeholder="Ex.: Corte + barba" required />
-          <Field label="Descrição" value={servico.descricao} onChange={alterar('descricao')} placeholder="O que está incluído" />
+          <Field label="Nome do serviço" value={servico.nome} onChange={alterar('nome')} placeholder="Ex.: Corte + barba" maxLength={LIMITES.nome} required />
+          <Field label="Descrição" value={servico.descricao} onChange={alterar('descricao')} placeholder="O que está incluído" maxLength={LIMITES.descricao} />
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Duração estimada (minutos)" type="number" min={5} max={600} step={5} value={servico.duracao_estimada} onChange={alterar('duracao_estimada')} required hint={duracaoCurta(servico.duracao_estimada || 0)} />
-            <Field label="Preço (R$)" type="number" min={0} step={0.01} value={servico.preco} onChange={alterar('preco')} required />
+            <Field label="Preço (R$)" type="number" inputMode="decimal" min={0} max={99999999.99} step={0.01} value={servico.preco} onChange={alterar('preco')} required />
           </div>
           <fieldset>
             <legend className="mb-2 text-[13.5px] font-semibold">Profissionais que atendem</legend>

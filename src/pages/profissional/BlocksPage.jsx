@@ -6,6 +6,7 @@ import { dataExtenso, hoje } from '../../lib/format.js'
 import { Button } from '../../components/ui/Button.jsx'
 import { Card } from '../../components/ui/Card.jsx'
 import { Field } from '../../components/ui/Field.jsx'
+import { LIMITES } from '../../lib/mascaras.js'
 import { Notice, PageTitle } from '../../components/ui/Notice.jsx'
 import { Pills } from '../../components/ui/Pills.jsx'
 import { Icon } from '../../components/ui/Icon.jsx'
@@ -82,7 +83,7 @@ export default function BlocksPage() {
                 <Field label="Fim" name="horaFim" type="time" defaultValue="13:00" required />
               </>
             ) : null}
-            <Field label="Motivo (opcional)" name="motivo" placeholder="Ex.: curso, consulta" className="sm:col-span-2" />
+            <Field label="Motivo (opcional)" name="motivo" placeholder="Ex.: curso, consulta" maxLength={LIMITES.motivo} className="sm:col-span-2" />
             {mensagem.texto ? <Notice tone={mensagem.tom} className="sm:col-span-2">{mensagem.texto}</Notice> : null}
             <Button type="submit" block className="mt-4 sm:col-span-2" disabled={enviando}>{enviando ? 'Bloqueando...' : 'Bloquear período'}</Button>
           </form>

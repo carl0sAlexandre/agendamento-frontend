@@ -1,6 +1,6 @@
 import { createRootRoute, createRoute, createRouter, redirect } from '@tanstack/react-router'
 import App from './App.jsx'
-import { getToken, getUsuario, homeFor, requireRole } from './auth/requireAuth.js'
+import { getToken, getUsuario, homeFor, requirePermissao, requireRole } from './auth/requireAuth.js'
 import { validateBookingSearch } from './components/booking/bookingSearch.js'
 import ClientLayout from './components/layout/ClientLayout.jsx'
 import PanelLayout from './components/layout/PanelLayout.jsx'
@@ -10,7 +10,9 @@ import ClientRegisterPage from './pages/acesso/ClientRegisterPage.jsx'
 import BusinessRegisterPage from './pages/acesso/BusinessRegisterPage.jsx'
 import TeamLoginPage from './pages/acesso/TeamLoginPage.jsx'
 import ForgotPasswordPage from './pages/acesso/ForgotPasswordPage.jsx'
+import ResetPasswordPage from './pages/acesso/ResetPasswordPage.jsx'
 import SessionExpiredPage from './pages/acesso/SessionExpiredPage.jsx'
+import TermsPage from './pages/acesso/TermsPage.jsx'
 import ExplorePage from './pages/cliente/ExplorePage.jsx'
 import LocationDetailPage from './pages/cliente/LocationDetailPage.jsx'
 import BookingServicePage from './pages/cliente/BookingServicePage.jsx'
@@ -71,13 +73,21 @@ const indexRoute = createRoute({
 const loginEquipeSearch = {
   validateSearch: (search) => ({ perfil: search.perfil === 'administrador' ? 'administrador' : 'profissional' }),
 }
+const sessaoExpiradaSearch = {
+  validateSearch: (search) => ({ perfil: search.perfil === 'cliente' ? 'cliente' : 'equipe' }),
+}
+const redefinirSenhaSearch = {
+  validateSearch: (search) => ({ token: typeof search.token === 'string' && /^[a-f0-9]{64}$/.test(search.token) ? search.token : undefined }),
+}
 const acessoRoutes = filhas(rootRoute, [
   ['/login', LoginPage, 'Entrar'],
   ['/cadastro', ClientRegisterPage, 'Criar conta'],
   ['/cadastro-negocio', BusinessRegisterPage, 'Cadastrar negócio'],
   ['/login-equipe', TeamLoginPage, 'Acesso à equipe', loginEquipeSearch],
   ['/recuperar-senha', ForgotPasswordPage, 'Recuperar senha'],
-  ['/sessao-expirada', SessionExpiredPage, 'Sessão expirada'],
+  ['/redefinir-senha', ResetPasswordPage, 'Criar nova senha', redefinirSenhaSearch],
+  ['/sessao-expirada', SessionExpiredPage, 'Sessão expirada', sessaoExpiradaSearch],
+  ['/termos', TermsPage, 'Termos e privacidade'],
 ])
 
 const clienteLayout = createRoute({
@@ -109,14 +119,15 @@ const profissionalLayout = createRoute({
   beforeLoad: requireRole('prestador'),
   component: () => <PanelLayout area="profissional" />,
 })
+const precisa = (permissao) => ({ beforeLoad: requirePermissao(permissao) })
 const profissionalRoutes = filhas(profissionalLayout, [
-  ['/profissional', MyAgendaPage, 'Minha agenda'],
-  ['/profissional/atendimentos', AppointmentsPage, 'Atendimentos'],
-  ['/profissional/atendimentos/$id', AppointmentDetailPage, 'Atendimento'],
-  ['/profissional/atendimentos/$id/observacoes', RestrictedNotesPage, 'Observações e permissão'],
-  ['/profissional/bloqueios', BlocksPage, 'Bloquear horários'],
-  ['/profissional/clientes', ClientsHistoryPage, 'Histórico de clientes'],
-  ['/profissional/historico', HistoryPage, 'Histórico'],
+  ['/profissional', MyAgendaPage, 'Minha agenda', precisa('agenda')],
+  ['/profissional/atendimentos', AppointmentsPage, 'Atendimentos', precisa('agenda')],
+  ['/profissional/atendimentos/$id', AppointmentDetailPage, 'Atendimento', precisa('agenda')],
+  ['/profissional/atendimentos/$id/observacoes', RestrictedNotesPage, 'Observações e permissão', precisa('agenda')],
+  ['/profissional/bloqueios', BlocksPage, 'Bloquear horários', precisa('bloquear')],
+  ['/profissional/clientes', ClientsHistoryPage, 'Histórico de clientes', precisa('agenda')],
+  ['/profissional/historico', HistoryPage, 'Histórico', precisa('agenda')],
   ['/profissional/perfil', ProfessionalProfilePage, 'Perfil e disponibilidade'],
 ])
 

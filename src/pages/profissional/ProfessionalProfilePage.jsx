@@ -10,12 +10,14 @@ import { FotoUpload } from '../../components/panel/FotoUpload.jsx'
 import { Avatar } from '../../components/ui/Avatar.jsx'
 import { Button } from '../../components/ui/Button.jsx'
 import { Card, CardTitle } from '../../components/ui/Card.jsx'
-import { Field } from '../../components/ui/Field.jsx'
+import { Field, PhoneField } from '../../components/ui/Field.jsx'
+import { LIMITES } from '../../lib/mascaras.js'
 import { Notice, PageTitle } from '../../components/ui/Notice.jsx'
 import { Carregando } from '../../components/ui/States.jsx'
 
-function Disponibilidade({ escala }) {
-  const [dias, setDias] = useState(() => escalaParaDias(escala))
+function Disponibilidade({ escala, funcionamento }) {
+  const padrao = funcionamento ? { inicio: funcionamento.abertura, fim: funcionamento.fechamento } : undefined
+  const [dias, setDias] = useState(() => escalaParaDias(escala, padrao))
   const [editando, setEditando] = useState(false)
   const [mensagem, setMensagem] = useState({ tom: 'info', texto: '' })
   const [enviando, setEnviando] = useState(false)
@@ -23,7 +25,7 @@ function Disponibilidade({ escala }) {
   async function salvar() {
     setEnviando(true)
     try {
-      setDias(escalaParaDias(await salvarMinhaEscala(diasParaJornadas(dias))))
+      setDias(escalaParaDias(await salvarMinhaEscala(diasParaJornadas(dias)), padrao))
       setEditando(false)
       setMensagem({ tom: 'success', texto: 'Disponibilidade salva. Os novos horários já aparecem para os clientes.' })
     } catch (error) {
@@ -36,13 +38,13 @@ function Disponibilidade({ escala }) {
   return (
     <Card className="sm:!px-7 sm:!py-8">
       <CardTitle className="!text-[21px]">Disponibilidade semanal</CardTitle>
-      <JornadaEditor dias={dias} onChange={setDias} editando={editando} />
+      <JornadaEditor dias={dias} onChange={setDias} editando={editando} funcionamento={funcionamento} />
       {mensagem.texto ? <Notice tone={mensagem.tom} className="mt-5">{mensagem.texto}</Notice> : null}
       <div className="mt-8 flex flex-wrap gap-3">
         {editando ? (
           <>
             <Button className="w-full sm:w-[230px]" onClick={salvar} disabled={enviando}>{enviando ? 'Salvando...' : 'Salvar disponibilidade'}</Button>
-            <Button variant="outline" className="w-full sm:w-[160px]" onClick={() => { setDias(escalaParaDias(escala)); setEditando(false) }}>Cancelar</Button>
+            <Button variant="outline" className="w-full sm:w-[160px]" onClick={() => { setDias(escalaParaDias(escala, padrao)); setEditando(false); setMensagem({ tom: 'info', texto: '' }) }}>Cancelar</Button>
           </>
         ) : (
           <Button className="w-full sm:w-[283px]" onClick={() => { setEditando(true); setMensagem({ tom: 'info', texto: '' }) }}>Editar disponibilidade</Button>
@@ -69,8 +71,8 @@ function Dados({ perfil, onSalvo }) {
   return (
     <form onSubmit={salvar} className="mt-8 space-y-4">
       <div><p className="text-[12.5px] text-muted">E-mail</p><p className="mt-1 text-[15px] font-bold">{perfil.email}</p></div>
-      <Field label="Telefone" name="telefone" type="tel" defaultValue={perfil.telefone ?? ''} />
-      <Field label="Especialidade" name="especialidade" defaultValue={perfil.especialidade ?? ''} placeholder="Ex.: cortes clássicos" />
+      <PhoneField label="Telefone" name="telefone" defaultValue={perfil.telefone ?? ''} />
+      <Field label="Especialidade" name="especialidade" defaultValue={perfil.especialidade ?? ''} placeholder="Ex.: cortes clássicos" maxLength={LIMITES.especialidade} />
       {mensagem.texto ? <Notice tone={mensagem.tom}>{mensagem.texto}</Notice> : null}
       <Button type="submit" variant="outline">Salvar dados</Button>
     </form>
@@ -114,7 +116,7 @@ export default function ProfessionalProfilePage() {
         </div>
 
         <Carregando estado={escala} label="Carregando disponibilidade...">
-          {(lista) => <Disponibilidade escala={lista} />}
+          {(lista) => <Disponibilidade escala={lista} funcionamento={perfil.data?.estabelecimento} />}
         </Carregando>
       </div>
     </>

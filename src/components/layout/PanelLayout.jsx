@@ -1,7 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, Outlet, useRouter, useRouterState } from '@tanstack/react-router'
 import { useUsuarioSessao } from '../../auth/useUsuarioSessao.js'
 import { useIdleLogout } from '../../auth/useIdleLogout.js'
+import { atualizarPermissoesSessao, homeProfissional } from '../../auth/requireAuth.js'
+import { buscarPerfil } from '../../services/recursos.js'
 import { logout } from '../../services/auth.js'
 import { Avatar, BrandMark } from '../ui/Avatar.jsx'
 import { Icon } from '../ui/Icon.jsx'
@@ -36,17 +38,17 @@ const AREAS = {
     nomePadrao: 'Profissional',
     contaTo: '/profissional/perfil',
     menu: [
-      { to: '/profissional', label: 'Minha agenda', icon: 'list', exact: true },
-      { to: '/profissional/atendimentos', label: 'Atendimentos', icon: 'calendar' },
-      { to: '/profissional/bloqueios', label: 'Bloqueios', icon: 'ban' },
-      { to: '/profissional/clientes', label: 'Clientes', icon: 'users' },
-      { to: '/profissional/historico', label: 'Histórico', icon: 'history' },
+      { to: '/profissional', label: 'Minha agenda', icon: 'list', exact: true, permissao: 'agenda' },
+      { to: '/profissional/atendimentos', label: 'Atendimentos', icon: 'calendar', permissao: 'agenda' },
+      { to: '/profissional/bloqueios', label: 'Bloqueios', icon: 'ban', permissao: 'bloquear' },
+      { to: '/profissional/clientes', label: 'Clientes', icon: 'users', permissao: 'agenda' },
+      { to: '/profissional/historico', label: 'Histórico', icon: 'history', permissao: 'agenda' },
       { to: '/profissional/perfil', label: 'Perfil', icon: 'user' },
     ],
     tabs: [
-      { to: '/profissional', label: 'Agenda', icon: 'calendar', exact: true },
-      { to: '/profissional/clientes', label: 'Clientes', icon: 'users' },
-      { to: '/profissional/historico', label: 'Resumo', icon: 'chart' },
+      { to: '/profissional', label: 'Agenda', icon: 'calendar', exact: true, permissao: 'agenda' },
+      { to: '/profissional/clientes', label: 'Clientes', icon: 'users', permissao: 'agenda' },
+      { to: '/profissional/historico', label: 'Resumo', icon: 'chart', permissao: 'agenda' },
       { to: '/profissional/perfil', label: 'Perfil', icon: 'user' },
     ],
   },
@@ -55,7 +57,7 @@ const AREAS = {
 function SidebarContent({ area, nome, foto, onNavigate, onLogout }) {
   return (
     <>
-      <Link to={area.menu[0].to} onClick={onNavigate} className="flex items-center gap-3 px-2 text-[19px] font-bold text-white">
+      <Link to={area.inicio} onClick={onNavigate} className="flex items-center gap-3 px-2 text-[19px] font-bold text-white">
         <BrandMark tone="accent" />
         Agenda Local
       </Link>
@@ -95,12 +97,50 @@ function SidebarContent({ area, nome, foto, onNavigate, onLogout }) {
   )
 }
 
+/** Itens do menu que as permissões do usuário liberam (o administrador vê tudo) */
+function liberados(itens, usuario) {
+  if (usuario?.tipo !== 'prestador') return itens
+  return itens.filter((item) => !item.permissao || usuario.permissoes?.includes(item.permissao))
+}
+
+/**
+ * As permissões mudam quando o administrador as altera, sem novo login:
+ * relê GET /Me ao abrir o painel e ao voltar para a aba. Se a página atual
+ * deixou de ser permitida, reavalia as rotas (o guarda redireciona).
+ */
+function usePermissoesAtualizadas(ativo, router) {
+  useEffect(() => {
+    if (!ativo) return undefined
+    let cancelado = false
+    const sincronizar = async () => {
+      try {
+        const perfil = await buscarPerfil()
+        if (!cancelado && atualizarPermissoesSessao(perfil.permissoes)) {
+          await router.invalidate()
+        }
+      } catch {
+        // Sem rede ou sessão encerrada: o interceptor da API já trata o 401
+      }
+    }
+    sincronizar()
+    const aoFocar = () => { if (document.visibilityState === 'visible') sincronizar() }
+    document.addEventListener('visibilitychange', aoFocar)
+    return () => {
+      cancelado = true
+      document.removeEventListener('visibilitychange', aoFocar)
+    }
+  }, [ativo, router])
+}
+
 export default function PanelLayout({ area: areaKey }) {
-  const area = AREAS[areaKey]
   const usuario = useUsuarioSessao()
+  const base = AREAS[areaKey]
+  const menu = liberados(base.menu, usuario)
+  const area = { ...base, menu, tabs: liberados(base.tabs, usuario), inicio: areaKey === 'profissional' ? homeProfissional() : base.menu[0].to }
   const nome = usuario?.nome || area.nomePadrao
   const title = usePageTitle()
   const router = useRouter()
+  usePermissoesAtualizadas(areaKey === 'profissional', router)
   const pathname = useRouterState({ select: (state) => state.location.pathname })
   const [menuAberto, setMenuAberto] = useState({ aberto: false, pathname })
 

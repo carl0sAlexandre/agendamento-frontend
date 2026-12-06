@@ -5,7 +5,8 @@ import { mensagemErro } from '../../lib/erros.js'
 import { AuthSplit } from '../../components/layout/AuthLayouts.jsx'
 import { BrandMark } from '../../components/ui/Avatar.jsx'
 import { Button } from '../../components/ui/Button.jsx'
-import { Checkbox, Field } from '../../components/ui/Field.jsx'
+import { Checkbox, Field, PhoneField } from '../../components/ui/Field.jsx'
+import { LIMITES } from '../../lib/mascaras.js'
 
 export default function ClientRegisterPage() {
   const [message, setMessage] = useState('')
@@ -48,12 +49,12 @@ export default function ClientRegisterPage() {
       <p className="mt-1 text-[14px] text-muted">Comece a marcar serviços em menos de um minuto.</p>
 
       <form onSubmit={handleSubmit} aria-busy={enviando} className="mt-7 space-y-4">
-        <Field label="Nome completo" name="nome" autoComplete="name" placeholder="Seu nome completo" required />
-        <Field label="Telefone com DDD" name="telefone" type="tel" autoComplete="tel" placeholder="(64) 99999-0000" required />
+        <Field label="Nome completo" name="nome" autoComplete="name" placeholder="Seu nome completo" maxLength={LIMITES.nome} required />
+        <PhoneField label="Telefone com DDD" name="telefone" required />
         <Field label="E-mail" name="email" type="email" autoComplete="email" placeholder="seu@email.com" required />
         <Field label="Senha" name="senha" type="password" autoComplete="new-password" placeholder="Mínimo de 8 caracteres" minLength={8} required />
         <Checkbox name="consentimento" required>
-          Li e aceito os <Link to="/ajuda" className="font-semibold text-primary underline">termos e a política de privacidade</Link>.
+          Li e aceito os <Link to="/termos" target="_blank" rel="noopener" className="font-semibold text-primary underline">termos e a política de privacidade</Link>.
         </Checkbox>
         <Button type="submit" block disabled={enviando}>{enviando ? 'Criando conta…' : 'Criar conta'}</Button>
         {error ? <p className="text-[13px] text-danger" role="alert">{error}</p> : null}

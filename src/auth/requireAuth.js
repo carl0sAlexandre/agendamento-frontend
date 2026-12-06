@@ -57,6 +57,9 @@ export function clearSession() {
 }
 
 export function homeFor(usuario) {
+  if (usuario?.tipo === 'prestador') {
+    return usuario.permissoes?.includes('agenda') ? '/profissional' : '/profissional/perfil'
+  }
   return HOME_POR_TIPO[usuario?.tipo] ?? '/login'
 }
 
@@ -73,6 +76,40 @@ export function requireAuth() {
 export function temPermissao(permissao) {
   const usuario = getUsuario()
   return usuario?.tipo === 'administrador' || Boolean(usuario?.permissoes?.includes(permissao))
+}
+
+/** Primeira página do profissional que as permissões atuais liberam */
+export function homeProfissional() {
+  return temPermissao('agenda') ? '/profissional' : '/profissional/perfil'
+}
+
+/**
+ * Guarda de rota do profissional: sem a permissão, volta para uma página liberada
+ * em vez de abrir uma tela que só receberia 403 do backend.
+ */
+export function requirePermissao(permissao) {
+  return () => {
+    if (!temPermissao(permissao)) {
+      throw redirect({ to: homeProfissional(), replace: true })
+    }
+  }
+}
+
+/** Grava as permissões atuais (vindas de GET /Me) na sessão e avisa os menus */
+export function atualizarPermissoesSessao(permissoes) {
+  const token = getToken()
+  const usuario = getUsuario()
+  if (!token || !usuario || !Array.isArray(permissoes)) return false
+  const mudou = JSON.stringify(usuario.permissoes ?? []) !== JSON.stringify(permissoes)
+  if (mudou) {
+    try {
+      saveSession(token, { ...usuario, permissoes })
+      window.dispatchEvent(new Event('sessao-atualizada'))
+    } catch {
+      return false
+    }
+  }
+  return mudou
 }
 
 export function requireRole(...tipos) {

@@ -9,7 +9,8 @@ import { BookingGuard } from '../../components/booking/BookingGuard.jsx'
 import { Stepper } from '../../components/booking/Stepper.jsx'
 import { Button, ButtonLink } from '../../components/ui/Button.jsx'
 import { Card, SummaryRow } from '../../components/ui/Card.jsx'
-import { Checkbox, Field } from '../../components/ui/Field.jsx'
+import { Checkbox, Field, PhoneField } from '../../components/ui/Field.jsx'
+import { LIMITES } from '../../lib/mascaras.js'
 import { Notice } from '../../components/ui/Notice.jsx'
 import { Carregando, ConflictAlert, EmptyState } from '../../components/ui/States.jsx'
 
@@ -95,8 +96,8 @@ export default function BookingReviewPage() {
                 <Carregando estado={perfil} rows={2}>
                   {(dados) => (
                     <form onSubmit={confirmar} className="mt-5 space-y-4">
-                      <Field label="Nome completo" name="nome" defaultValue={dados.nome} autoComplete="name" required />
-                      <Field label="Telefone" name="telefone" type="tel" defaultValue={dados.telefone ?? ''} autoComplete="tel" required />
+                      <Field label="Nome completo" name="nome" defaultValue={dados.nome} autoComplete="name" maxLength={LIMITES.nome} required />
+                      <PhoneField label="Telefone" name="telefone" defaultValue={dados.telefone ?? ''} required />
                       <Checkbox name="consentimento" required className="pt-3">
                         Li a <Link to="/ajuda" className="font-semibold text-primary underline">política de privacidade</Link> e concordo com os termos.
                       </Checkbox>

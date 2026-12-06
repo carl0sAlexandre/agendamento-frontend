@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import { mascaraTelefone, PADRAO_TELEFONE } from '../../lib/mascaras.js'
 
 export const inputClass = 'w-full rounded-lg border border-line bg-white px-3.5 py-3 text-[15px] text-ink placeholder:text-[#818892] focus:border-primary focus:shadow-[0_0_0_3px_var(--color-primary-light)] focus:outline-none disabled:bg-surface'
 
@@ -14,6 +15,31 @@ export function Field({ label, hint, as: Tag = 'input', className = '', children
       )}
       {hint ? <p className="mt-1.5 text-[12.5px] text-muted">{hint}</p> : null}
     </div>
+  )
+}
+
+/**
+ * Telefone com DDD e máscara automática "(64) 99999-0000".
+ * Funciona controlado (value + onChange) ou não controlado (defaultValue + form).
+ */
+export function PhoneField({ value, defaultValue, onChange, ...props }) {
+  const valor = value !== undefined ? { value: mascaraTelefone(value) } : { defaultValue: mascaraTelefone(defaultValue) }
+  return (
+    <Field
+      type="tel"
+      inputMode="numeric"
+      autoComplete="tel"
+      placeholder="(64) 99999-0000"
+      maxLength={15}
+      pattern={PADRAO_TELEFONE}
+      title="Informe o telefone com DDD, por exemplo (64) 99999-0000"
+      {...props}
+      {...valor}
+      onChange={(event) => {
+        event.target.value = mascaraTelefone(event.target.value)
+        onChange?.(event)
+      }}
+    />
   )
 }
 

@@ -7,7 +7,8 @@ import { dataNumerica, duracaoCurta, hoje, moeda } from '../../lib/format.js'
 import { StatusBadge } from '../../components/ui/Badge.jsx'
 import { Button, ButtonLink } from '../../components/ui/Button.jsx'
 import { Card, CardTitle } from '../../components/ui/Card.jsx'
-import { Field } from '../../components/ui/Field.jsx'
+import { Field, PhoneField } from '../../components/ui/Field.jsx'
+import { formatarTelefone, LIMITES } from '../../lib/mascaras.js'
 import { Notice, PageTitle } from '../../components/ui/Notice.jsx'
 import { SlotGrid } from '../../components/ui/Pills.jsx'
 import { Carregando, ConflictAlert, EmptyState, LoadingState } from '../../components/ui/States.jsx'
@@ -101,8 +102,8 @@ export default function AppointmentFormPage() {
           <CardTitle className="!text-[20px]">Dados do atendimento</CardTitle>
           {novo ? (
             <div className="mt-6 space-y-4">
-              <Field label="Cliente" value={cliente} onChange={(event) => setCliente(event.target.value)} placeholder="Nome do cliente" required />
-              <Field label="Telefone (opcional)" type="tel" value={telefone} onChange={(event) => setTelefone(event.target.value)} placeholder="(64) 99999-0000" />
+              <Field label="Cliente" value={cliente} onChange={(event) => setCliente(event.target.value)} placeholder="Nome do cliente" maxLength={LIMITES.nome} required />
+              <PhoneField label="Telefone (opcional)" value={telefone} onChange={(event) => setTelefone(event.target.value)} />
               <Field label="Serviço" as="select" value={servicoId} onChange={(event) => { setServicoId(Number(event.target.value)); setProfissional(undefined); setHorario(undefined) }}>
                 {ativos.map((s) => <option key={s.id} value={s.id}>{s.nome} • {duracaoCurta(s.duracao_estimada)} • {moeda(s.preco)}</option>)}
               </Field>
@@ -111,7 +112,7 @@ export default function AppointmentFormPage() {
             <>
               <div className="mt-3"><StatusBadge status={atual.status} /></div>
               <p className="mt-9 text-[13px] text-muted">Cliente</p>
-              <p className="text-[17px] font-bold">{atual.cliente}{atual.telefone ? <span className="ml-2 text-[13px] font-normal text-muted">{atual.telefone}</span> : null}</p>
+              <p className="text-[17px] font-bold">{atual.cliente}{atual.telefone ? <span className="ml-2 text-[13px] font-normal text-muted">{formatarTelefone(atual.telefone)}</span> : null}</p>
               <p className="mt-6 text-[13px] text-muted">Serviço</p>
               <p className="border-b border-line pb-7 text-[16px]">{atual.servico} • {duracaoCurta(duracao)} • {moeda(valor)}</p>
               <p className="mt-6 text-[14px] text-muted">Agendamento original</p>

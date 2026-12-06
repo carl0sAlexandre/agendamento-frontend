@@ -26,7 +26,7 @@ export default function ReschedulePage() {
   const horarios = useApi(filtro && data ? `horarios-reagendar:${id}:${data}` : null, () => listarHorariosLivres({ ...filtro, data, ignorar: id }))
   const [horario, setHorario] = useState()
   const [etapa, setEtapa] = useState(1)
-  const [conflito, setConflito] = useState(false)
+  const [conflito, setConflito] = useState(null)
   const [erro, setErro] = useState('')
   const [enviando, setEnviando] = useState(false)
   const fim = horarios.data?.find((h) => h.horario_inicio === horario)?.horario_fim
@@ -41,7 +41,7 @@ export default function ReschedulePage() {
     } catch (error) {
       setEnviando(false)
       if (ehConflito(error)) {
-        setConflito(true)
+        setConflito(horario)
         setEtapa(1)
         setHorario(undefined)
         horarios.recarregar()
@@ -72,7 +72,7 @@ export default function ReschedulePage() {
             {etapa === 1 ? (
               <Card className="sm:!px-7 sm:!py-8">
                 <h2 className="text-[21px] font-bold">Escolha um novo horário</h2>
-                {conflito ? <div className="mt-4"><ConflictAlert horario="selecionado" /></div> : null}
+                {conflito ? <div className="mt-4"><ConflictAlert horario={conflito} /></div> : null}
                 <Carregando estado={dias} label="Buscando datas livres...">
                   {(lista) => (lista.length ? (
                     <>
@@ -87,7 +87,7 @@ export default function ReschedulePage() {
                       <h3 className="mt-10 mb-4 text-[16px] font-bold">Horários disponíveis</h3>
                       <Carregando estado={horarios} rows={2}>
                         {(slots) => (slots.length
-                          ? <SlotGrid slots={slots.map((h) => h.horario_inicio)} value={horario} onChange={(h) => { setHorario(h); setConflito(false) }} />
+                          ? <SlotGrid slots={slots.map((h) => h.horario_inicio)} value={horario} onChange={(h) => { setHorario(h); setConflito(null) }} />
                           : <p className="text-[13.5px] text-muted">Nenhum horário livre em {dataComDiaSemana(data)}. Escolha outra data.</p>)}
                       </Carregando>
                     </>

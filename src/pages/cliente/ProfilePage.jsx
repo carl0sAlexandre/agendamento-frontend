@@ -12,7 +12,8 @@ import { Avatar } from '../../components/ui/Avatar.jsx'
 import { Badge } from '../../components/ui/Badge.jsx'
 import { Button } from '../../components/ui/Button.jsx'
 import { Card, CardTitle } from '../../components/ui/Card.jsx'
-import { Checkbox, Field } from '../../components/ui/Field.jsx'
+import { Checkbox, Field, PhoneField } from '../../components/ui/Field.jsx'
+import { LIMITES } from '../../lib/mascaras.js'
 import { Notice, PageTitle } from '../../components/ui/Notice.jsx'
 import { Carregando } from '../../components/ui/States.jsx'
 
@@ -38,9 +39,9 @@ function DadosPessoais({ perfil, onSalvo }) {
 
   return (
     <form onSubmit={salvar} className="mt-7 space-y-4">
-      <Field label="Nome completo" name="nome" defaultValue={perfil.nome} autoComplete="name" required />
+      <Field label="Nome completo" name="nome" defaultValue={perfil.nome} autoComplete="name" maxLength={LIMITES.nome} required />
       <Field label="E-mail" name="email" type="email" defaultValue={perfil.email} autoComplete="email" required />
-      <Field label="Telefone" name="telefone" type="tel" defaultValue={perfil.telefone ?? ''} autoComplete="tel" />
+      <PhoneField label="Telefone" name="telefone" defaultValue={perfil.telefone ?? ''} />
       <Button type="submit" block className="!mt-10" disabled={enviando}>{enviando ? 'Salvando...' : 'Salvar meus dados'}</Button>
       {mensagem.texto ? <Notice tone={mensagem.tom}>{mensagem.texto}</Notice> : null}
     </form>

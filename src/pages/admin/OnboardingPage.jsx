@@ -8,7 +8,8 @@ import { Capa } from '../../components/ui/Avatar.jsx'
 import { Badge } from '../../components/ui/Badge.jsx'
 import { Button, ButtonLink } from '../../components/ui/Button.jsx'
 import { Card, CardTitle } from '../../components/ui/Card.jsx'
-import { Checkbox, Field } from '../../components/ui/Field.jsx'
+import { Checkbox, Field, PhoneField } from '../../components/ui/Field.jsx'
+import { LIMITES } from '../../lib/mascaras.js'
 import { Notice, PageTitle } from '../../components/ui/Notice.jsx'
 import { Carregando } from '../../components/ui/States.jsx'
 
@@ -78,13 +79,13 @@ function Assistente({ inicial }) {
           <form onSubmit={avancar} className="space-y-4">
             {etapa === 0 ? (
               <>
-                <Field label="Nome do estabelecimento" value={negocio.nome} onChange={alterar('nome')} required />
+                <Field label="Nome do estabelecimento" value={negocio.nome} onChange={alterar('nome')} maxLength={LIMITES.nome} required />
                 <Field label="Categoria" as="select" value={negocio.categoria} onChange={alterar('categoria')}>
                   {CATEGORIAS.map((c) => <option key={c}>{c}</option>)}
                 </Field>
-                <Field label="Telefone de contato" type="tel" value={negocio.telefone} onChange={alterar('telefone')} />
-                <Field label="Endereço" value={negocio.endereco} onChange={alterar('endereco')} />
-                <Field label="Cidade" value={negocio.cidade} onChange={alterar('cidade')} />
+                <PhoneField label="Telefone de contato" value={negocio.telefone} onChange={alterar('telefone')} />
+                <Field label="Endereço" value={negocio.endereco} onChange={alterar('endereco')} maxLength={LIMITES.endereco} />
+                <Field label="Cidade" value={negocio.cidade} onChange={alterar('cidade')} maxLength={LIMITES.cidade} />
               </>
             ) : null}
             {etapa === 1 ? (

@@ -37,6 +37,22 @@ function iniciarSessao(data) {
   return data
 }
 
+/** Recuperação de senha: a resposta é sempre a mesma, exista o e-mail ou não */
+export async function solicitarRecuperacao(email) {
+  const { data } = await api.post('/RecuperarSenha', { email: email.trim() }, { skipAuth: true })
+  return data
+}
+
+export async function validarRecuperacao(token) {
+  const { data } = await api.post('/ValidarRecuperacao', { token }, { skipAuth: true })
+  return data
+}
+
+export async function redefinirSenha(token, novaSenha) {
+  const { data } = await api.post('/RedefinirSenha', { token, nova_senha: novaSenha }, { skipAuth: true })
+  return data
+}
+
 export async function logout() {
   await api.post('/Logout').catch(() => null)
   clearSession()

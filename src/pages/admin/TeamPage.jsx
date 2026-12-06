@@ -7,6 +7,7 @@ import { Badge, StatusBadge } from '../../components/ui/Badge.jsx'
 import { Button, ButtonLink } from '../../components/ui/Button.jsx'
 import { Card, CardTitle } from '../../components/ui/Card.jsx'
 import { Field } from '../../components/ui/Field.jsx'
+import { LIMITES } from '../../lib/mascaras.js'
 import { Notice, PageTitle } from '../../components/ui/Notice.jsx'
 import { Carregando } from '../../components/ui/States.jsx'
 
@@ -66,9 +67,9 @@ export default function TeamPage() {
         <Card className="mb-6">
           <CardTitle>Convidar profissional</CardTitle>
           <form onSubmit={convidar} className="mt-4 grid gap-4 sm:grid-cols-3 sm:items-end">
-            <Field label="Nome" name="nome" required />
+            <Field label="Nome" name="nome" maxLength={LIMITES.nome} required />
             <Field label="E-mail" name="email" type="email" required />
-            <Field label="Especialidade" name="especialidade" />
+            <Field label="Especialidade" name="especialidade" maxLength={LIMITES.especialidade} />
             <div className="flex gap-3 sm:col-span-3">
               <Button type="submit" disabled={enviando}>{enviando ? 'Enviando...' : 'Enviar convite'}</Button>
               <Button variant="outline" onClick={() => setConvidando(false)}>Cancelar</Button>
