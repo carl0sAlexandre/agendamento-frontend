@@ -1,6 +1,6 @@
 import { createRootRoute, createRoute, createRouter, redirect } from '@tanstack/react-router'
 import App from './App.jsx'
-import { getToken, getUsuario, homeFor, requirePermissao, requireRole } from './auth/requireAuth.js'
+import { getToken, getUsuario, homeFor, requireAtende, requirePermissao, requireRole } from './auth/requireAuth.js'
 import { validateBookingSearch } from './components/booking/bookingSearch.js'
 import ClientLayout from './components/layout/ClientLayout.jsx'
 import PanelLayout from './components/layout/PanelLayout.jsx'
@@ -40,6 +40,7 @@ import ServicesPage from './pages/admin/ServicesPage.jsx'
 import ServiceFormPage from './pages/admin/ServiceFormPage.jsx'
 import TeamPage from './pages/admin/TeamPage.jsx'
 import SchedulePage from './pages/admin/SchedulePage.jsx'
+import MyWorkPage from './pages/admin/MyWorkPage.jsx'
 import ReportsPage from './pages/admin/ReportsPage.jsx'
 import UsersPage from './pages/admin/UsersPage.jsx'
 import SettingsPage from './pages/admin/SettingsPage.jsx'
@@ -147,6 +148,8 @@ const adminRoutes = filhas(adminLayout, [
   ['/admin/servicos/$id', ServiceFormPage, 'Editar serviço'],
   ['/admin/profissionais', TeamPage, 'Minha equipe'],
   ['/admin/escala', SchedulePage, 'Escala da equipe'],
+  ['/admin/minha-jornada', MyWorkPage, 'Minha jornada', { beforeLoad: requireAtende() }],
+  ['/admin/meus-bloqueios', BlocksPage, 'Bloquear horários', { beforeLoad: requireAtende() }],
   ['/admin/relatorios', ReportsPage, 'Relatórios'],
   ['/admin/usuarios', UsersPage, 'Usuários'],
   ['/admin/configuracoes', SettingsPage, 'Configurações'],

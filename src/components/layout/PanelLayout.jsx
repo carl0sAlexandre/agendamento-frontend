@@ -21,6 +21,8 @@ const AREAS = {
       { to: '/admin/servicos', label: 'Serviços', icon: 'scissors' },
       { to: '/admin/profissionais', label: 'Profissionais', icon: 'users' },
       { to: '/admin/escala', label: 'Escala', icon: 'clock' },
+      { to: '/admin/minha-jornada', label: 'Minha jornada', icon: 'user', atende: true },
+      { to: '/admin/meus-bloqueios', label: 'Meus bloqueios', icon: 'ban', atende: true },
       { to: '/admin/relatorios', label: 'Relatórios', icon: 'chart' },
       { to: '/admin/usuarios', label: 'Usuários', icon: 'lock' },
       { to: '/admin/configuracoes', label: 'Configurações', icon: 'settings' },
@@ -99,7 +101,7 @@ function SidebarContent({ area, nome, foto, onNavigate, onLogout }) {
 
 /** Itens do menu que as permissões do usuário liberam (o administrador vê tudo) */
 function liberados(itens, usuario) {
-  if (usuario?.tipo !== 'prestador') return itens
+  if (usuario?.tipo !== 'prestador') return itens.filter((item) => !item.atende || usuario?.atende)
   return itens.filter((item) => !item.permissao || usuario.permissoes?.includes(item.permissao))
 }
 
@@ -115,7 +117,7 @@ function usePermissoesAtualizadas(ativo, router) {
     const sincronizar = async () => {
       try {
         const perfil = await buscarPerfil()
-        if (!cancelado && atualizarPermissoesSessao(perfil.permissoes)) {
+        if (!cancelado && atualizarPermissoesSessao(perfil.permissoes, perfil.atende)) {
           await router.invalidate()
         }
       } catch {
@@ -140,7 +142,7 @@ export default function PanelLayout({ area: areaKey }) {
   const nome = usuario?.nome || area.nomePadrao
   const title = usePageTitle()
   const router = useRouter()
-  usePermissoesAtualizadas(areaKey === 'profissional', router)
+  usePermissoesAtualizadas(true, router)
   const pathname = useRouterState({ select: (state) => state.location.pathname })
   const [menuAberto, setMenuAberto] = useState({ aberto: false, pathname })
 

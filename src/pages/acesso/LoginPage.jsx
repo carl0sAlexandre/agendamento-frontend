@@ -9,7 +9,6 @@ import { Field } from '../../components/ui/Field.jsx'
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false)
-  const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const submitting = useRef(false)
@@ -22,7 +21,6 @@ export default function LoginPage() {
     const form = new FormData(event.currentTarget)
     submitting.current = true
     setIsSubmitting(true)
-    setMessage('')
     setError('')
 
     try {
@@ -81,12 +79,7 @@ export default function LoginPage() {
         {error ? <p className="text-[13px] text-danger" role="alert">{error}</p> : null}
       </form>
 
-      <Button variant="outline" block className="mt-4" onClick={() => setMessage('Login com Google ainda não está disponível.')}>
-        Continuar com Google
-      </Button>
-      <p className="min-h-5 pt-2 text-center text-[13px] text-primary" role="status">{message}</p>
-
-      <p className="mt-2 text-center text-[13.5px] font-bold text-primary">
+      <p className="mt-6 text-center text-[13.5px] font-bold text-primary">
         Não tem cadastro? <Link to="/cadastro" className="hover:underline">Criar conta</Link>
       </p>
     </AuthSplit>

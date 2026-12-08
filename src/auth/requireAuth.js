@@ -95,15 +95,25 @@ export function requirePermissao(permissao) {
   }
 }
 
+/** Guarda das telas de quem atende: o dono só entra se também atender clientes */
+export function requireAtende() {
+  return () => {
+    if (!getUsuario()?.atende) {
+      throw redirect({ to: homeFor(getUsuario()), replace: true })
+    }
+  }
+}
+
 /** Grava as permissões atuais (vindas de GET /Me) na sessão e avisa os menus */
-export function atualizarPermissoesSessao(permissoes) {
+export function atualizarPermissoesSessao(permissoes, atende) {
   const token = getToken()
   const usuario = getUsuario()
   if (!token || !usuario || !Array.isArray(permissoes)) return false
-  const mudou = JSON.stringify(usuario.permissoes ?? []) !== JSON.stringify(permissoes)
+  const atendeAtual = typeof atende === 'boolean' ? atende : Boolean(usuario.atende)
+  const mudou = JSON.stringify(usuario.permissoes ?? []) !== JSON.stringify(permissoes) || Boolean(usuario.atende) !== atendeAtual
   if (mudou) {
     try {
-      saveSession(token, { ...usuario, permissoes })
+      saveSession(token, { ...usuario, permissoes, atende: atendeAtual })
       window.dispatchEvent(new Event('sessao-atualizada'))
     } catch {
       return false

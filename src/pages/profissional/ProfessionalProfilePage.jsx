@@ -1,58 +1,18 @@
 import { useState } from 'react'
 import { atualizarUsuarioSessao } from '../../auth/requireAuth.js'
-import { atualizarPerfil, buscarMinhaEscala, buscarPerfil, enviarMinhaFoto, removerMinhaFoto, salvarMinhaEscala } from '../../services/recursos.js'
+import { atualizarPerfil, buscarMinhaEscala, buscarPerfil, enviarMinhaFoto, removerMinhaFoto } from '../../services/recursos.js'
 import { useApi } from '../../lib/useApi.js'
 import { mensagemErro } from '../../lib/erros.js'
-import { diasParaJornadas, escalaParaDias } from '../../lib/negocio.js'
-import { JornadaEditor } from '../../components/panel/JornadaEditor.jsx'
+import { Disponibilidade } from '../../components/panel/MinhaDisponibilidade.jsx'
 import { TrocarSenha } from '../../components/panel/TrocarSenha.jsx'
 import { FotoUpload } from '../../components/panel/FotoUpload.jsx'
 import { Avatar } from '../../components/ui/Avatar.jsx'
 import { Button } from '../../components/ui/Button.jsx'
-import { Card, CardTitle } from '../../components/ui/Card.jsx'
+import { Card } from '../../components/ui/Card.jsx'
 import { Field, PhoneField } from '../../components/ui/Field.jsx'
 import { LIMITES } from '../../lib/mascaras.js'
 import { Notice, PageTitle } from '../../components/ui/Notice.jsx'
 import { Carregando } from '../../components/ui/States.jsx'
-
-function Disponibilidade({ escala, funcionamento }) {
-  const padrao = funcionamento ? { inicio: funcionamento.abertura, fim: funcionamento.fechamento } : undefined
-  const [dias, setDias] = useState(() => escalaParaDias(escala, padrao))
-  const [editando, setEditando] = useState(false)
-  const [mensagem, setMensagem] = useState({ tom: 'info', texto: '' })
-  const [enviando, setEnviando] = useState(false)
-
-  async function salvar() {
-    setEnviando(true)
-    try {
-      setDias(escalaParaDias(await salvarMinhaEscala(diasParaJornadas(dias)), padrao))
-      setEditando(false)
-      setMensagem({ tom: 'success', texto: 'Disponibilidade salva. Os novos horários já aparecem para os clientes.' })
-    } catch (error) {
-      setMensagem({ tom: 'danger', texto: mensagemErro(error, 'Não foi possível salvar a disponibilidade.') })
-    } finally {
-      setEnviando(false)
-    }
-  }
-
-  return (
-    <Card className="sm:!px-7 sm:!py-8">
-      <CardTitle className="!text-[21px]">Disponibilidade semanal</CardTitle>
-      <JornadaEditor dias={dias} onChange={setDias} editando={editando} funcionamento={funcionamento} />
-      {mensagem.texto ? <Notice tone={mensagem.tom} className="mt-5">{mensagem.texto}</Notice> : null}
-      <div className="mt-8 flex flex-wrap gap-3">
-        {editando ? (
-          <>
-            <Button className="w-full sm:w-[230px]" onClick={salvar} disabled={enviando}>{enviando ? 'Salvando...' : 'Salvar disponibilidade'}</Button>
-            <Button variant="outline" className="w-full sm:w-[160px]" onClick={() => { setDias(escalaParaDias(escala, padrao)); setEditando(false); setMensagem({ tom: 'info', texto: '' }) }}>Cancelar</Button>
-          </>
-        ) : (
-          <Button className="w-full sm:w-[283px]" onClick={() => { setEditando(true); setMensagem({ tom: 'info', texto: '' }) }}>Editar disponibilidade</Button>
-        )}
-      </div>
-    </Card>
-  )
-}
 
 function Dados({ perfil, onSalvo }) {
   const [mensagem, setMensagem] = useState({ tom: 'info', texto: '' })

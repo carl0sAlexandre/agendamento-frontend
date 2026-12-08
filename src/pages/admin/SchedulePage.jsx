@@ -3,7 +3,7 @@ import { buscarEscalaSemana, salvarEscalaProfissional } from '../../services/rec
 import { useApi } from '../../lib/useApi.js'
 import { mensagemErro } from '../../lib/erros.js'
 import { dataCurta, hoje, parseData, somarDias } from '../../lib/format.js'
-import { diasParaJornadas, escalaParaDias } from '../../lib/negocio.js'
+import { diasParaJornadas, escalaParaDias, validarDias } from '../../lib/negocio.js'
 import { JornadaEditor } from '../../components/panel/JornadaEditor.jsx'
 import { Avatar } from '../../components/ui/Avatar.jsx'
 import { Badge } from '../../components/ui/Badge.jsx'
@@ -25,6 +25,11 @@ function EditarJornada({ linha, funcionamento, onSalvo, onCancelar }) {
   const [enviando, setEnviando] = useState(false)
 
   async function salvar() {
+    const invalido = validarDias(dias)
+    if (invalido) {
+      setErro(invalido)
+      return
+    }
     setEnviando(true)
     setErro('')
     try {
@@ -107,7 +112,9 @@ export default function SchedulePage() {
                                   <>
                                     <span className="text-[12.5px] font-bold text-primary">{turno.jornadas[0].hora_inicio}</span>
                                     <span className="mt-1 text-[11.5px] text-muted">{turno.jornadas.at(-1).hora_fim}</span>
-                                    {turno.bloqueios.length ? <span className="text-[10.5px] text-warning">com bloqueio</span> : null}
+                                    {turno.bloqueios.length ? <span className="text-[10.5px] text-warning">com bloqueio</span> : turno.jornadas.length > 1 ? (
+                                      <span className="text-[10.5px] text-muted" title={`Pausa ${turno.jornadas[0].hora_fim}–${turno.jornadas[1].hora_inicio}`}>pausa {turno.jornadas[0].hora_fim}</span>
+                                    ) : null}
                                   </>
                                 ) : <span className="text-[12px] text-muted">Folga</span>}
                               </div>

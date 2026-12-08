@@ -3,7 +3,7 @@ import { useNavigate, useParams } from '@tanstack/react-router'
 import { alterarStatusAgendamento, buscarAgendamento, criarAgendamento, listarHorariosLivres, listarProfissionais, listarServicos, remarcarAgendamento } from '../../services/recursos.js'
 import { useApi } from '../../lib/useApi.js'
 import { ehConflito, mensagemErro } from '../../lib/erros.js'
-import { dataNumerica, duracaoCurta, hoje, moeda } from '../../lib/format.js'
+import { dataNumerica, duracaoCurta, hoje, moeda, somarDias } from '../../lib/format.js'
 import { StatusBadge } from '../../components/ui/Badge.jsx'
 import { Button, ButtonLink } from '../../components/ui/Button.jsx'
 import { Card, CardTitle } from '../../components/ui/Card.jsx'
@@ -128,7 +128,7 @@ export default function AppointmentFormPage() {
             <Field label="Profissional" as="select" value={profissionalId ?? ''} onChange={(event) => { setProfissional(Number(event.target.value)); setHorario(undefined) }}>
               {possiveis.map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}
             </Field>
-            <Field label="Data" type="date" min={hoje()} value={data} onChange={(event) => { setData(event.target.value); setHorario(undefined) }} required />
+            <Field label="Data" type="date" min={hoje()} max={somarDias(hoje(), 90)} value={data} onChange={(event) => { setData(event.target.value); setHorario(undefined) }} required />
           </div>
           <p className="mt-7 mb-2.5 text-[13.5px] font-bold">Horários disponíveis</p>
           {!possiveis.length ? <p className="text-[13px] text-muted">Nenhum profissional ativo atende este serviço.</p> : (

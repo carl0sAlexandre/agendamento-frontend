@@ -9,7 +9,6 @@ import { Checkbox, Field, PhoneField } from '../../components/ui/Field.jsx'
 import { LIMITES } from '../../lib/mascaras.js'
 
 export default function ClientRegisterPage() {
-  const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const [enviando, setEnviando] = useState(false)
   const router = useRouter()
@@ -60,12 +59,7 @@ export default function ClientRegisterPage() {
         {error ? <p className="text-[13px] text-danger" role="alert">{error}</p> : null}
       </form>
 
-      <Button variant="outline" block className="mt-4" onClick={() => setMessage('Cadastro com Google ainda não está disponível.')}>
-        Continuar com Google
-      </Button>
-      <p className="min-h-5 pt-2 text-center text-[13px] text-primary" role="status">{message}</p>
-
-      <p className="mt-2 text-center text-[13.5px] font-bold text-primary">
+      <p className="mt-6 text-center text-[13.5px] font-bold text-primary">
         Já tem uma conta? <Link to="/login" className="hover:underline">Entrar</Link>
       </p>
     </AuthSplit>
